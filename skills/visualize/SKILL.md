@@ -1,6 +1,6 @@
 ---
 name: visualize
-description: Draw a diagram or small visual page so the user can see a problem instead of reading about it. Mermaid in chat for small diagrams, a standalone HTML file for larger or interactive ones. Use for flows, state machines, architecture, data shapes, timelines, before/after, or when the user says "show me", "draw", "visualize", "I don't get it".
+description: Draw a diagram or small visual page so the user can see a problem instead of reading about it. A text diagram in chat for small ones, a standalone HTML file for larger or interactive ones. Use for flows, state machines, architecture, data shapes, timelines, before/after, or when the user says "show me", "draw", "visualize", "I don't get it".
 argument-hint: "[what to show]"
 ---
 
@@ -12,32 +12,40 @@ at once. Otherwise use a table or 3 lines of text.
 | Content | Use |
 |---|---|
 | Comparison of options, 2 to 6 rows | table, no diagram |
-| Flow, pipeline, call chain (3 to 15 nodes) | mermaid `flowchart LR` |
-| Messages between actors, races, async | mermaid `sequenceDiagram` |
-| States and transitions | mermaid `stateDiagram-v2` |
-| 15+ nodes, layers, data you want to click or filter, timelines, side-by-side before/after | standalone HTML |
+| Flow, pipeline, call chain (3 to 11 nodes) | text diagram in chat |
+| Messages between actors, races, async | text sequence in chat |
+| States and transitions | text diagram in chat |
+| 12+ nodes, layers, data you want to click or filter, timelines, side-by-side before/after | standalone HTML |
 
 ## Draw the real thing
 
 - Use real names from the code (`exec.rs::latch_report`, not "Component B").
 - Show the mechanism: what calls what, what holds which lock, where the value changes.
-- Mark the important part (the broken edge, the hot path, the change) with one accent colour. Leave
-  everything else neutral.
+- Mark the important part (the broken edge, the hot path, the change) with one accent: a colour in
+  HTML, a heavy border or `✗` in text. Leave everything else
+  neutral.
 - Label edges with what flows (`Token[]`, `lock(deadlock)`, `HTTP 429`).
 - Under the diagram: one sentence on what to notice.
 
-## Mermaid (in chat)
+## Text diagram (in chat)
 
-```mermaid
-flowchart LR
-  A[lexer] -->|Token[]| B[parser]
-  B -->|AST| C[checker]
-  C -.->|missing: generic bounds| D[codegen]
-  classDef hot stroke:#d33,stroke-width:3px
-  class C hot
+Chat renders no mermaid or images (terminal, desktop, IDE all show raw source). Draw with box and
+arrow characters inside a plain code block, so it lines up in a monospace font:
+
+```
+lexer ──Token[]──▶ parser ──AST──▶ checker ··missing: generic bounds··▶ codegen
 ```
 
-Keep it under 15 nodes. Split a bigger picture into two diagrams.
+```
+client            server            db
+  │── POST /pay ──▶│                 │
+  │                │── BEGIN ───────▶│
+  │◀── 504 ────────│   (timeout)     │
+  │── POST /pay ──▶│  ✗ second charge│
+```
+
+- Mark the important part with one of: `┃heavy┃` border, `✗`, or a `··dotted··▶` edge. No colours.
+- Keep lines under 100 characters. Too wide or 12+ nodes: use HTML instead.
 
 ## HTML (larger or interactive)
 

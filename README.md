@@ -9,7 +9,7 @@ agent-to-agent work, and a guard against unsafe git commands.
 | Skill | `/kit:build <plan.md>` | Executes a plan task by task, test first, real verification output, then review |
 | Skill | `/kit:debug` | Root cause before any fix: hypothesis, history, trace, diagram |
 | Skill | `/kit:review` | Adversarial review: prosecutors, a defender, the main agent judges |
-| Skill | `/kit:visualize` | Mermaid or a standalone HTML page when a picture beats text |
+| Skill | `/kit:visualize` | A text diagram in chat, or a standalone HTML page when a picture beats text |
 | Skill | `/kit:design` | Theme brief to design tokens + design system; exports for web, Tauri, Unity, Godot, Flutter, Qt, TUI |
 | Output style | `kit:plain` | Answer first, example or table, no filler |
 | Agents | `kit:explorer`, `kit:reviewer`, `kit:implementer` | Search and review (read-only), one-task implementer for plans of 5+ tasks; fixed terse reports |
@@ -24,6 +24,9 @@ claude plugin install kit@chezzijr-kit
 ```
 
 Set the output style in `~/.claude/settings.json`: `"outputStyle": "kit:plain"`.
+
+A plugin can't ship a `CLAUDE.md`. The skills expect the rules in `CLAUDE.example.md` (commits,
+"before done", session state). Copy it to `~/.claude/CLAUDE.md`, or merge it into yours.
 
 ## Workflow
 

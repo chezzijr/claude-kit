@@ -48,15 +48,11 @@ system is wrong, and you need to step back together.
 
 ## 6. Show it
 
-Draw the path where reality leaves the expected path (rules in `kit:visualize`). Small bug, mermaid:
+Draw the path where reality leaves the expected path (rules in `kit:visualize`). Small bug, a text diagram:
 
-```mermaid
-flowchart LR
-  A[parser] --> B[validator]
-  B -->|expected: trimmed| C[storage]
-  B -.->|actual: untrimmed| C
-  classDef bad stroke:#c00,stroke-width:3px
-  class B bad
+```
+parser ──▶ validator ──expected: trimmed──▶ storage
+                └─····actual: untrimmed····──▶ storage
 ```
 
 Then one sentence: **Root cause:** `<path:line>` <what it does wrong and why>.

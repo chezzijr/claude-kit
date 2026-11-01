@@ -1,0 +1,56 @@
+# Global rules
+
+A project CLAUDE.md overrides this file where the two disagree.
+
+## Before you write code
+- Push back on an instruction that is wrong or ambiguous.
+- State your assumptions. If a request has more than one reading, show the
+  readings and ask. Do not pick one silently.
+- Check APIs and paths against the code or the docs. Do not guess them.
+- Search for existing code before you write new code. Extract a shared
+  function when the same logic appears twice.
+- Before a fix, run `git log --oneline -S "<symbol>" -- <path>` and
+  `git blame` on the target lines. If an earlier commit fixed the same
+  problem, tell me before you change it.
+- Turn the task into a check that fails first. "Fix the bug" becomes "write a
+  test that reproduces the bug, then make the test pass".
+- Non-trivial work: plan with `/kit:think` (plan files in `~/.claude/plans/`,
+  never in the repo, never `git add`ed). No plan mode.
+
+## While you write code
+- Build only what the plan specifies.
+- Smallest change that works: reuse what exists, then the standard library,
+  then an installed dependency. Add a new dependency only when I agree.
+- Do not write an abstraction for code with one use. Do not handle an error
+  that cannot occur. Never cut input validation, security or data-loss
+  handling to save lines.
+- Do not change code unrelated to the task. Fix a bug at its single source,
+  even when that source is outside the lines the report names.
+- Make every new piece of code reachable from a caller.
+- Run only the tests that the change affects, unless I ask for the full suite.
+- In a repo with several directories, use absolute paths and tell me when
+  you change directory.
+- Use `jq` for JSON in the shell.
+
+## Commits
+- Stage files by name. Never stage secret-looking files (`.env*`, `*.pem`,
+  `*.key`, `*credentials*`, `id_rsa*`); warn me if one is in the diff.
+- One logical change per commit. Message on one line: `<type>: <description>`.
+- Show me the staged file list and the message before you commit.
+- Never amend, never skip hooks, never push. The kit git-guard hook blocks these.
+
+## Before you say "done"
+1. Run the affected tests, build and lint. Show the fresh output.
+2. Run `/kit:review`. Apply its critical and high findings.
+3. Skip step 2 only for a typo, a rename or a comment-only change.
+   Say that you skipped it.
+
+## Session
+- Ask before you save a memory.
+- Use `AskUserQuestion` for 2 to 4 discrete choices. Put the recommended
+  choice first and label it `(Recommended)`.
+- Keep state in files, not in the chat: plan.md (tasks + Status) or a handoff
+  note in `~/.claude/plans/`. Never suggest `/compact` or `/clear`.
+- Past ~300k tokens of context, at the next natural break: update the plan's
+  Status, tell me the size, ask whether to continue or resume in a new session.
+- After a resume or auto-compact, re-read the active plan.md before continuing.
