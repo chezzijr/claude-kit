@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITLE</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --fg: #1d1f23; --muted: #5d6370;
+    --line: #d7d9de; --accent: #c2410c; --ok: #15803d; --bad: #b91c1c;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171b; --surface: #1d2025; --fg: #e6e7ea; --muted: #9aa0ab;
+      --line: #343840; --accent: #fb923c; --ok: #4ade80; --bad: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--font); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; overflow-x: auto; }
+  code { font-family: var(--mono); font-size: 0.9em; }
+  svg { max-width: 100%; height: auto; }
+  svg text { fill: var(--fg); font: 13px var(--font); }
+  svg .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+  svg .hot { stroke: var(--accent); stroke-width: 3; }
+  svg .edge { stroke: var(--muted); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  svg .edge.bad { stroke: var(--bad); stroke-dasharray: 5 4; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <h1>TITLE</h1>
+  <p class="lead">One sentence: what to notice.</p>
+  <div class="card">
+    <svg viewBox="0 0 640 160" role="img" aria-label="DESCRIBE THE DIAGRAM">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <rect class="box" x="20" y="50" width="160" height="56" rx="8"/>
+      <text x="100" y="83" text-anchor="middle">step A</text>
+      <rect class="box hot" x="240" y="50" width="160" height="56" rx="8"/>
+      <text x="320" y="83" text-anchor="middle">step B (broken)</text>
+      <rect class="box" x="460" y="50" width="160" height="56" rx="8"/>
+      <text x="540" y="83" text-anchor="middle">step C</text>
+      <path class="edge" d="M180,78 L238,78"/>
+      <path class="edge bad" d="M400,78 L458,78"/>
+    </svg>
+  </div>
+</main>
+</body>
+</html>

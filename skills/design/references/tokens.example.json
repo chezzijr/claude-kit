@@ -1,0 +1,51 @@
+{
+  "$description": "Example theme: calm, warm neutral, one orange accent. Light value in $value, dark value in $extensions.mode.dark.",
+  "color": {
+    "bg":        { "$type": "color", "$value": "#fbfaf7", "$extensions": { "mode": { "dark": "#15171b" } } },
+    "surface":   { "$type": "color", "$value": "#ffffff", "$extensions": { "mode": { "dark": "#1d2025" } } },
+    "fg":        { "$type": "color", "$value": "#1d1f23", "$extensions": { "mode": { "dark": "#e6e7ea" } } },
+    "muted":     { "$type": "color", "$value": "#5d6370", "$extensions": { "mode": { "dark": "#9aa0ab" } } },
+    "border":    { "$type": "color", "$value": "#d7d9de", "$extensions": { "mode": { "dark": "#343840" } } },
+    "accent":    { "$type": "color", "$value": "#b93a0b", "$extensions": { "mode": { "dark": "#fb923c" } } },
+    "accent-fg": { "$type": "color", "$value": "#ffffff", "$extensions": { "mode": { "dark": "#1a0d05" } } },
+    "danger":    { "$type": "color", "$value": "#b91c1c", "$extensions": { "mode": { "dark": "#f87171" } } },
+    "ok":        { "$type": "color", "$value": "#15803d", "$extensions": { "mode": { "dark": "#4ade80" } } },
+    "focus":     { "$type": "color", "$value": "{color.accent}" }
+  },
+  "font": {
+    "family": {
+      "body": { "$type": "fontFamily", "$value": ["Inter", "system-ui", "sans-serif"] },
+      "mono": { "$type": "fontFamily", "$value": ["JetBrains Mono", "ui-monospace", "monospace"] }
+    },
+    "size": {
+      "sm": { "$type": "dimension", "$value": "13px" },
+      "md": { "$type": "dimension", "$value": "15px" },
+      "lg": { "$type": "dimension", "$value": "18px" },
+      "xl": { "$type": "dimension", "$value": "24px" }
+    },
+    "weight": {
+      "regular": { "$type": "fontWeight", "$value": 400 },
+      "bold":    { "$type": "fontWeight", "$value": 600 }
+    }
+  },
+  "space": {
+    "xs": { "$type": "dimension", "$value": "4px" },
+    "sm": { "$type": "dimension", "$value": "8px" },
+    "md": { "$type": "dimension", "$value": "16px" },
+    "lg": { "$type": "dimension", "$value": "24px" },
+    "xl": { "$type": "dimension", "$value": "40px" }
+  },
+  "radius": {
+    "sm": { "$type": "dimension", "$value": "4px" },
+    "md": { "$type": "dimension", "$value": "8px" },
+    "lg": { "$type": "dimension", "$value": "14px" }
+  },
+  "motion": {
+    "fast":   { "$type": "duration", "$value": "120ms" },
+    "normal": { "$type": "duration", "$value": "200ms" }
+  },
+  "breakpoint": {
+    "sm": { "$type": "dimension", "$value": "640px" },
+    "lg": { "$type": "dimension", "$value": "1024px" }
+  }
+}

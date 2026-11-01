@@ -1,0 +1,12 @@
+{
+  "name": "chezzijr-kit",
+  "description": "chezzijr's Claude Code workflow kit",
+  "owner": { "name": "chezzijr" },
+  "plugins": [
+    {
+      "name": "kit",
+      "source": "./",
+      "description": "One skill per job: think, build, debug, review, visualize, design."
+    }
+  ]
+}

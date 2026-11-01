@@ -1,0 +1,44 @@
+# kit
+
+A small Claude Code plugin: one skill per job, a plain output style for humans, terse agents for
+agent-to-agent work, and a guard against unsafe git commands.
+
+| Part | Name | What it does |
+|---|---|---|
+| Skill | `/kit:think` | Questions you, researches every affected site, writes `research.md` + `plan.md` to `~/.claude/plans/`, stops for go-ahead |
+| Skill | `/kit:build <plan.md>` | Executes a plan task by task, test first, real verification output, then review |
+| Skill | `/kit:debug` | Root cause before any fix: hypothesis, history, trace, diagram |
+| Skill | `/kit:review` | Adversarial review: prosecutors, a defender, the main agent judges |
+| Skill | `/kit:visualize` | Mermaid or a standalone HTML page when a picture beats text |
+| Skill | `/kit:design` | Theme brief to design tokens + design system; exports for web, Tauri, Unity, Godot, Flutter, Qt, TUI |
+| Output style | `kit:plain` | Answer first, example or table, no filler |
+| Agents | `kit:explorer`, `kit:reviewer` | Read-only, fixed terse report formats |
+| Hook | git-guard | Blocks `git add -A/./-u`, `commit --no-verify/-n/--amend`, `push` |
+
+## Install
+
+```bash
+claude plugin marketplace add chezzijr/claude-kit
+claude plugin install kit@chezzijr-kit
+```
+
+Set the output style in `~/.claude/settings.json`: `"outputStyle": "kit:plain"`.
+
+## Workflow
+
+```
+/kit:think add defer to the VM        # discuss, research, plan.md
+/clear                                # old conversation stays in /resume
+/kit:build ~/.claude/plans/2026-11-01-defer/plan.md
+```
+
+No plan mode: the plan is a file you can read and edit.
+
+## Develop
+
+```bash
+claude --plugin-dir .                         # try changes without installing
+claude plugin validate .
+bash tests/test_git_guard.sh
+python3 -m unittest discover tests
+```

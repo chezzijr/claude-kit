@@ -1,0 +1,55 @@
+---
+name: review
+description: "Adversarial code review of a diff: 2-3 isolated prosecutor agents treat the change as guilty, a defender refutes weak charges with evidence, the main agent judges and reports only confirmed findings. Use before calling work done, for /kit:review, 'review this', 'stress-test this change', or when false positives must be filtered out."
+---
+
+# review
+
+Prosecute a code change, defend it, then judge. Three roles, ~3 agents, sequential. It asks **"is this finding REAL"**: every charge survives a defense stage before it reaches the user, so false positives die in-loop instead of in the user's lap.
+
+## Roles
+
+| Role | Who | Count | Job |
+|---|---|---|---|
+| **Prosecutor** | subagent | 2 default, 3 on risk | Guilty-until-proven-innocent; file charges with file:line + mechanism |
+| **Defender** | subagent | 1 | Refute weak charges with code evidence, or concede; kills false positives |
+| **Judge** | **main agent (you)** | — | Spot-check survivors, rank, report only real findings |
+
+Keeping the judge in the main loop holds this at a 3-agent footprint — same as a light panel run.
+
+## Protocol
+
+### Phase 0 — Scope
+Identify the **diff / changed lines** as the subject (e.g. `git diff`, a PR, or named files). The diff is what gets prosecuted; the full repo is *readable* for context but never preloaded into prompts.
+
+**Decide prosecutor count:** default **2** (State & Lifecycle + Contract & Spec). Scale to **3** (add Security & Trust) when the diff touches auth, authz, payments, input handling, secrets, or crypto.
+
+### Phase 1 — Prosecution (parallel)
+Dispatch one `Agent` with `subagent_type: kit:reviewer` (read-only tools) per prosecutor **in a single message** (parallel). Build each prompt from `references/prosecutor-prompt.md`: concatenate the isolation clause + stance + review procedure + field→skill menu + **one distinct lens** + **one persona wrapper**, then append the diff and repo path.
+
+- Each prosecutor gets a **different lens** (1, 2, and — if scaling — 3). Never two prosecutors on the same lens.
+- **Pass only the diff + file paths. Never pass the conversation history, the author's rationale, or the implementation plan.** That isolation is the whole point — enforce it in what you put in the `Agent` prompt.
+- Agents have read-only tools and can run tests to prove a charge; don't pre-digest rules, the menu tells them what to invoke.
+
+Collect the charges. If every prosecutor returns `NO CHARGES`, report that and stop — no defense needed.
+
+### Phase 2 — Defense (1 agent)
+Dispatch ONE `Agent` with `subagent_type: kit:reviewer` as defender, built from `references/defense-protocol.md`: isolation clause + defender role + refute procedure + evidence standard + field→skill menu, then append **the collected charges + the diff + repo path**. The defender returns a verdict per charge: `upheld` / `dismissed (+evidence)` / `needs-info`.
+
+### Phase 3 — Judgment (you, the main agent)
+Follow `references/judgment-rubric.md`: drop `dismissed`, spot-check `upheld` at the cited file:line, cross-check survivors against `references/false-positives.md`, rank by severity, and report **only confirmed charges** — each showing Charge / Challenge / Ruling, plus a tally that surfaces how many the defense dismissed.
+
+## Rules
+
+- **Isolation is non-negotiable.** A reviewer prompt that leaks who wrote the code, why, or what was discussed is a broken run — the cold, contextless eye is what catches what warm passes rationalize away.
+- **No vibe charges.** Every charge names a concrete trigger + the rule/mechanism. Enforced by the prosecutor procedure.
+- **Concede and dismiss without hedging.** The defender's value is a clean upheld/dismissed split, not diplomatic mush.
+- **Findings are possibilities, not certainties.** Never auto-fix an upheld charge without verifying it first.
+- **Zero confirmed is a valid result.** Don't promote weak charges to fill a report.
+
+## Files
+
+- `references/prosecutor-prompt.md` — prosecutor prompt template: isolation clause, review procedure, field→skill menu, 3 lenses, persona wrappers.
+- `references/defense-protocol.md` — defender prompt template: refute procedure, evidence standard (what counts as a valid dismissal).
+- `references/judgment-rubric.md` — your (judge) procedure, severity scale, report format.
+- `references/false-positives.md` — documented FP patterns; consult during judgment.

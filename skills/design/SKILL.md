@@ -1,0 +1,71 @@
+---
+name: design
+description: Give any UI (web, desktop, game, mobile, terminal) a consistent look and feel. Turns a theme brief into design tokens (colour, type, spacing, radius, motion) plus a design system (layout, components and their states, UX rules), exports tokens per platform, and checks UI code uses tokens only. Use for "make it look good", a new UI, a theme or colour scheme, restyling, or any UI work in a project that has design/tokens.json.
+argument-hint: "[theme brief, e.g. 'calm, dark-first, one warm accent']"
+---
+
+# design
+
+An agent has no taste of its own, so it must follow a written system. Two layers:
+
+| Layer | File | Enforced by |
+|---|---|---|
+| Tokens: colour, type, spacing, radius, motion, breakpoints | `design/tokens.json` | `tokens.py check` (raw values fail) and `tokens.py contrast` |
+| Design system: layout, components, states, UX rules | `design/design.md` | `references/checklist.md` before calling UI done |
+
+Script: `python3 -I ${CLAUDE_SKILL_DIR}/scripts/tokens.py` (standard library only).
+
+## Project already has design/tokens.json
+
+Read `design/tokens.json` and `design/design.md` before touching UI. Use token names only. Need a
+value that doesn't exist? Add a token (and its dark value) to tokens.json, re-export, then use it.
+Never invent a one-off colour or size in UI code.
+
+## New system
+
+1. **Brief.** Ask, one at a time with a recommended answer: mood (3 words), light/dark/both,
+   accent colour, density (compact / comfortable), platforms, any brand colours or fonts. Skip what
+   the user already said.
+2. **Tokens.** Write `design/tokens.json` in the DTCG format, shaped like
+   `references/tokens.example.json`:
+   - semantic colour names: `bg surface fg muted border accent accent-fg danger ok focus` (add
+     more if needed, never name by hue like `orange-500` in UI code),
+   - light value in `$value`, dark in `$extensions.mode.dark`,
+   - a type scale with 4 to 6 steps (ratio about 1.2), a 4-px-based spacing scale, 3 radii, 2 durations.
+3. **Contrast.** Run `tokens.py contrast design/tokens.json`. Fix every FAIL by changing the colour,
+   not the threshold.
+4. **System.** Write `design/design.md` from `references/design-system.md`. Fill every section for
+   this project's components.
+5. **Export** for each platform (table below) into the project's usual place. Generated files say
+   "do not edit": change tokens.json and re-export instead.
+6. **Show it.** Build a small preview: every component in every state, in light and dark (for web
+   use `kit:visualize`'s HTML shell). Ask the user for changes before building real screens.
+
+## Platforms
+
+| Platform | Command | Use it as |
+|---|---|---|
+| Web | `export css` (+ `export tailwind`) | import `tokens.css` once; `var(--color-bg)`; Tailwind theme points at the vars. `data-theme="dark"` forces dark |
+| Tauri / Electron | `export tauri` | same as web |
+| Unity UI Toolkit | `export unity` | USS variables; add class `dark` on the root element |
+| Godot 4 | `export godot` | `Tokens.COLOR_BG` constants; build the `Theme` in code from them; dark values in `Tokens.DARK` |
+| Flutter | `export flutter` | `Tokens.colorBg`, `TokensDark.colorBg` into `ThemeData` |
+| Qt / PySide | `export qt [--mode dark]` | base QSS for QWidget, buttons, inputs, cards; dynamic props `card`, `muted`, `error` |
+| Terminal / TUI | `export tui` | JSON: per colour `hex`, `rgb`, `truecolor` escape, `ansi256` fallback |
+
+## Rules for UI code
+
+- Colours, sizes, spacing, radius and durations come from tokens. `0`, `1px` hairlines and
+  percentages are fine.
+- Every interactive element has all states from design.md: default, hover, pressed, focus
+  (visible ring), disabled, plus loading and error where they apply.
+- Every screen has its empty, loading and error state designed, not left blank.
+- One primary action per screen. Hierarchy through size, weight and spacing before colour.
+- Keyboard: every action reachable, focus order follows the visual order.
+- Text: body 14 to 16 px equivalent, line length under about 75 characters, contrast passes AA.
+
+## Before saying UI work is done
+
+1. `tokens.py check <ui source dirs>`: no raw values (or each one marked `kit-allow` with a reason).
+2. `tokens.py contrast design/tokens.json`: all ok.
+3. Go through `references/checklist.md` for each screen you touched. Report anything you skipped.
