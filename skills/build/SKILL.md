@@ -17,19 +17,21 @@ Build exactly what `$ARGUMENTS` (a plan.md) says. If no path is given, list
   not part of this plan, stop and ask: stash, commit first, or continue anyway.
 - On `main`/`master` with 4+ tasks: suggest a branch or worktree (`git worktree add ../<repo>-<topic> -b <topic>`).
 
-## 1. Each task, in order
+## 1. Each task, in order (inline mode; delegated mode in step 3)
 
 1. Write the test from "Test first". Run it. Confirm it fails for the expected reason. A test that
    passes before the change tests nothing: fix the test.
 2. Make the change. Smallest diff that fixes the root cause. Reuse what exists. No extra features.
+   Never weaken, skip or delete a test to make it pass. If the test itself is wrong, say why and ask.
 3. Run the task's verify command and the tests for the touched area. Show the real output.
 4. Tick the task's box (and its affected sites) in plan.md.
 
 Commands:
 - Wrap tests and builds in `timeout` (for example `timeout 600 cargo test -p vm`) so a hung run
   fails instead of stalling the session.
-- Long runs (several minutes): run them in the background and keep working, or wait. Never run
-  them inside a subagent: subagent cache lives 5 minutes, so a long wait rebuilds its whole context.
+- Long runs (over ~4 minutes): run them here, in the background, and keep working or wait. Never
+  give them to a subagent: subagent cache lives 5 minutes, so a long wait rebuilds its whole
+  context. Implementers run only the task's fast, targeted tests.
 
 ## 2. When reality differs from the plan
 
@@ -41,11 +43,53 @@ Stop and tell the user when:
 Say what you found (`path:line`), and offer: update the plan (small change, you edit plan.md and
 continue) or go back to `/kit:think` (design change). Don't improvise new scope.
 
-## 3. Subagents
+## 3. Mode: inline or delegated
 
-Only for tasks marked `(independent)` that touch different files. Brief them in field style:
-`task:`, `files:`, `test-first:`, `verify:`, `return: diff summary + verify output`. Review their diff
-yourself before ticking the box.
+Count the tasks in plan.md.
+
+| Tasks | Mode |
+|---|---|
+| 1 to 4 | **Inline**: do each task yourself as in step 1 |
+| 5 or more | **Delegated**: one `kit:implementer` subagent per task; you orchestrate |
+
+Delegated keeps this session's context small: you hold the plan and short reports, not every file
+read. You still own order, review, ticking boxes, and commits.
+
+Per task, dispatch `Agent` with `subagent_type: kit:implementer` and a field-style brief:
+
+```
+plan: <abs path to plan.md>
+task: <n> <name>
+files: <from plan, repo-relative>
+test-first: <from plan>
+verify: <from plan>
+affected-sites: <the sites this task covers>
+constraints: work only in your current directory; smallest diff; touch only these files; no commit;
+  stop as blocked if the plan is wrong
+```
+
+Then check the report yourself: read the diff (`git diff HEAD -- <files>`, which also shows staged
+changes), re-run `verify:`. Only then tick the task and its sites in plan.md.
+- `status: blocked` → step 2 (talk to the user).
+- `status: test-passes-before-change` → the test proves nothing or the behaviour already exists.
+  Check which; fix the test in plan.md, or tick the task as already done with the evidence.
+
+### Parallel worktrees (independent tasks only)
+
+Worktrees branch from the last commit, and this build commits only at the end. So:
+- Run all tasks marked `(independent)` **first**, from the clean tree checked in step 0, before any
+  other task. Then run the rest one at a time in this checkout.
+- At most 3 at once, each dispatched with `isolation: "worktree"` in the same message. More than 3:
+  next batch after the previous one is merged (they touch different files, so that's safe).
+
+When a worktree implementer reports `done`, bring its work into this checkout one task at a time:
+1. In the worktree, mark its new files by name: `git -C <wt> add --intent-to-add -- <new-files>`.
+2. `git -C <wt> diff HEAD --binary > /tmp/<task>.patch` then `git apply --3way /tmp/<task>.patch`.
+   `--3way` stages the result; review it with `git diff HEAD -- <files>`.
+3. Conflict? Stop parallel work, resolve it with the user, continue the rest one at a time.
+4. Re-run the task's `verify:` and the touched area's tests here, after each merge, before the next.
+5. Remove the worktree: `git worktree remove --force <wt>` and `git branch -D <its branch>`. Both
+   need force because the worktree's work was never committed; it's already in this checkout.
 
 ## 4. Finish
 

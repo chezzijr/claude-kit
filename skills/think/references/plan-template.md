@@ -11,8 +11,9 @@ Copied from research.md. `build` ticks each one when handled.
 - [ ] ...
 
 ## Tasks
-Each task is small enough to finish and verify in one go. Mark tasks that can run in parallel
-with `(independent)`.
+Each task is small enough to finish and verify in one go. Mark a task `(independent)` only when it
+touches files no other task touches and needs no other task's result: build runs those first, in
+parallel worktrees. Order the rest so each task builds on the one before.
 
 ### Task 1: <name>
 - Files: `path`, `path`

@@ -19,11 +19,12 @@ Input: `$ARGUMENTS` (may be empty: then ask for the idea in one or two sentences
 - Small and clear request (one file, obvious fix)? Say so and offer to skip the plan. Don't force
   the process on a one-line change.
 
-## 1. Question the user (one question at a time)
+## 1. Question the user (one topic at a time)
 
-- Each question comes with your recommended answer and the reason in one line. The user can just say
-  "yes".
-- 2 to 4 discrete choices: use `AskUserQuestion`, recommended option first, labelled `(Recommended)`.
+- Ask with `AskUserQuestion` whenever the answer has 2 to 4 likely options (most questions do):
+  recommended option first, labelled `(Recommended)`, each option's description says the trade-off.
+  The user can always pick "Other" and type. Up to 4 independent questions per call.
+- Plain-text questions only for open answers ("describe the feature"). Still give your best guess.
 - Ask only what the code can't answer. Look it up instead of asking.
 - Stop asking once goal, scope, constraints and "done means..." are clear.
 

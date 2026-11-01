@@ -60,6 +60,8 @@ check 0 'git add -p src/a.rs'
 check 0 'git commit -m x --author "A <a@b.c>"'
 check 0 'git -c user.name=x commit -m y'
 check 0 'git log --all --oneline'
+check 0 'git -C ../wt add --intent-to-add -- src/new.rs'
+check 0 'git -C ../wt diff HEAD --binary > /tmp/t1.patch && git apply --3way /tmp/t1.patch'
 
 [ $fail = 0 ] && echo "all git-guard checks pass"
 exit $fail

@@ -12,7 +12,7 @@ agent-to-agent work, and a guard against unsafe git commands.
 | Skill | `/kit:visualize` | Mermaid or a standalone HTML page when a picture beats text |
 | Skill | `/kit:design` | Theme brief to design tokens + design system; exports for web, Tauri, Unity, Godot, Flutter, Qt, TUI |
 | Output style | `kit:plain` | Answer first, example or table, no filler |
-| Agents | `kit:explorer`, `kit:reviewer` | Read-only, fixed terse report formats |
+| Agents | `kit:explorer`, `kit:reviewer`, `kit:implementer` | Search and review (read-only), one-task implementer for plans of 5+ tasks; fixed terse reports |
 | Hook | git-guard | Blocks `git add -A/./-u/*`, `commit -a/--no-verify/-n/--amend`, `push` (needs `python3`) |
 
 ## Install
