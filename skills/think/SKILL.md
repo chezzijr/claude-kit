@@ -6,7 +6,7 @@ argument-hint: "[idea, ticket, or question]"
 
 # think
 
-Turn an idea into a plan someone can build in a fresh session. You never write production code here.
+Turn an idea into a plan that `kit:build` can execute. You never write production code here.
 No plan mode: the plan is a file.
 
 Input: `$ARGUMENTS` (may be empty: then ask for the idea in one or two sentences).
@@ -77,7 +77,8 @@ Never `git add` or commit plan files. They live outside the repo by design.
 
 End with:
 
-> Plan: `<path>/plan.md`. Start a fresh session (or `/clear`, the old one stays in `/resume`),
-> then run `/kit:build <path>/plan.md`.
+> Plan: `<path>/plan.md`. Say "go" to build it here.
 
-Building in a fresh session keeps the long planning conversation out of every build turn.
+If this session is already past ~300k tokens (status line yellow), suggest building in a fresh
+session instead: `/kit:build <path>/plan.md` there. Plans with 5+ tasks are built by subagents, so
+this session stays small either way.

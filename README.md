@@ -27,9 +27,8 @@ Set the output style in `~/.claude/settings.json`: `"outputStyle": "kit:plain"`.
 ## Workflow
 
 ```
-/kit:think add defer to the VM        # discuss, research, plan.md
-/clear                                # old conversation stays in /resume
-/kit:build ~/.claude/plans/2026-11-01-defer/plan.md
+let's add defer to the VM               # think starts: questions, research, plan.md
+go                                     # build starts: tests first, subagents for 5+ tasks
 ```
 
 No plan mode: the plan is a file you can read and edit.

@@ -1,14 +1,14 @@
 ---
 name: build
-description: Execute a plan.md written by kit:think, task by task, test first, with real verification output. Start it in a fresh session.
+description: Execute an approved plan.md written by kit:think, task by task, test first, with real verification output. Use when the user says "go", "build it", "implement the plan" after a plan exists, or names a plan.md. Never without an approved plan.
 argument-hint: "[path to plan.md]"
-disable-model-invocation: true
 ---
 
 # build
 
-Build exactly what `$ARGUMENTS` (a plan.md) says. If no path is given, list
-`ls -t ~/.claude/plans/*/plan.md | head -5` and ask which one.
+Build exactly what `$ARGUMENTS` (a plan.md) says. No path given: use the plan written earlier in
+this conversation; if there is none, list `ls -t ~/.claude/plans/*/plan.md | head -5` and ask which
+one. No approved plan at all: stop and offer `kit:think` instead.
 
 ## 0. Start
 
