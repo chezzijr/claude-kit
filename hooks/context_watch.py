@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Soft context limit. On UserPromptSubmit and PostToolUse, read the main thread's latest token
+count from the transcript; past the limit, tell Claude once per 100k band to checkpoint at the next
+task boundary. Never blocks anything. Limit: KIT_CONTEXT_SOFT_LIMIT (default 300000).
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+LIMIT = int(os.environ.get("KIT_CONTEXT_SOFT_LIMIT", "300000"))
+BAND = 100_000
+TAIL_BYTES = 4_000_000  # only the end of the transcript matters
+
+
+def context_tokens(transcript):
+    with open(transcript, "rb") as f:
+        f.seek(0, 2)
+        f.seek(max(0, f.tell() - TAIL_BYTES))
+        lines = f.read().decode("utf-8", "ignore").splitlines()
+    for line in reversed(lines):
+        try:
+            e = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        u = e.get("message", {}).get("usage") if e.get("type") == "assistant" else None
+        if u and not e.get("isSidechain"):
+            return u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0) + u.get("cache_read_input_tokens", 0)
+    return 0
+
+
+def main():
+    try:
+        h = json.load(sys.stdin)
+        if h.get("agent_id"):            # subagent tool call: its context isn't ours
+            return
+        tokens = context_tokens(h["transcript_path"])
+    except Exception:
+        return                           # never break the session over a status hint
+    if tokens < LIMIT:
+        return
+    band = tokens // BAND
+    state = Path(os.environ.get("CLAUDE_PLUGIN_DATA", "/tmp")) / f"context-watch-{h.get('session_id', 'x')}"
+    try:
+        if state.exists() and int(state.read_text() or 0) >= band:
+            return
+        state.write_text(str(band))
+    except OSError:
+        pass
+    msg = (f"Context is at {tokens // 1000}k tokens (soft limit {LIMIT // 1000}k). Don't stop mid-task. "
+           "Finish the current task, tick it in plan.md, then tell the user and suggest /compact (or a "
+           "fresh session) before starting the next task. If no plan.md is active, suggest it at the next "
+           "natural break.")
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": h.get("hook_event_name", "PostToolUse"),
+                                             "additionalContext": msg}}))
+
+
+if __name__ == "__main__":
+    main()

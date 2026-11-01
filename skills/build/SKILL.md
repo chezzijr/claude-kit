@@ -17,6 +17,17 @@ one. No approved plan at all: stop and offer `kit:think` instead.
   not part of this plan, stop and ask: stash, commit first, or continue anyway.
 - On `main`/`master` with 4+ tasks: suggest a branch or worktree (`git worktree add ../<repo>-<topic> -b <topic>`).
 
+## Resume (after /compact, a crash, or in a new session)
+
+plan.md is the checkpoint, not the conversation. Re-read plan.md and research.md, then:
+1. The first unticked task is where you are. Ticked tasks are done; don't redo them.
+2. `git status --short` and `git diff HEAD --stat`: changes in that task's files mean it was half
+   done. Run its verify command. Passes → tick it. Fails → finish it from the current state.
+3. Leftover worktrees (`git worktree list`): merge any `done` work as in step 3, remove the rest.
+
+When the context-watch hook says context is past the soft limit: finish the current task, tick it,
+then suggest `/compact` to the user before the next task. Never stop in the middle of a task.
+
 ## 1. Each task, in order (inline mode; delegated mode in step 3)
 
 1. Write the test from "Test first". Run it. Confirm it fails for the expected reason. A test that
