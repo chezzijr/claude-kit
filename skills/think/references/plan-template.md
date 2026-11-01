@@ -24,6 +24,9 @@ parallel worktrees. Order the rest so each task builds on the one before.
 
 ### Task 2: ...
 
+## Status
+<kit:build keeps this current: done, next, open issues, decisions made while building>
+
 ## Out of scope
 <things discussed and deliberately left out>
 

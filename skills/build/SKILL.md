@@ -17,7 +17,7 @@ one. No approved plan at all: stop and offer `kit:think` instead.
   not part of this plan, stop and ask: stash, commit first, or continue anyway.
 - On `main`/`master` with 4+ tasks: suggest a branch or worktree (`git worktree add ../<repo>-<topic> -b <topic>`).
 
-## Resume (after /compact, a crash, or in a new session)
+## Resume (in a new session, after a crash, or after auto-compact)
 
 plan.md is the checkpoint, not the conversation. Re-read plan.md and research.md, then:
 1. The first unticked task is where you are. Ticked tasks are done; don't redo them.
@@ -25,8 +25,13 @@ plan.md is the checkpoint, not the conversation. Re-read plan.md and research.md
    done. Run its verify command. Passes → tick it. Fails → finish it from the current state.
 3. Leftover worktrees (`git worktree list`): merge any `done` work as in step 3, remove the rest.
 
+Keep plan.md's `## Status` section current after every task (3 to 6 lines: done, next, open
+issues, decisions made during the build). It's what a new session reads instead of this chat.
+
 When the context-watch hook says context is past the soft limit: finish the current task, tick it,
-then suggest `/compact` to the user before the next task. Never stop in the middle of a task.
+update `## Status`, then tell the user the size and ask: continue here, or start a new session and
+say "resume <plan path>". Never stop mid-task. Don't suggest `/compact` or `/clear`: the summary
+loses detail; plan.md doesn't.
 
 ## 1. Each task, in order (inline mode; delegated mode in step 3)
 

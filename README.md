@@ -13,7 +13,7 @@ agent-to-agent work, and a guard against unsafe git commands.
 | Skill | `/kit:design` | Theme brief to design tokens + design system; exports for web, Tauri, Unity, Godot, Flutter, Qt, TUI |
 | Output style | `kit:plain` | Answer first, example or table, no filler |
 | Agents | `kit:explorer`, `kit:reviewer`, `kit:implementer` | Search and review (read-only), one-task implementer for plans of 5+ tasks; fixed terse reports |
-| Hook | context-watch | Past 300k tokens (`KIT_CONTEXT_SOFT_LIMIT`), tells Claude once per 100k to finish the task, tick plan.md, then suggest `/compact` |
+| Hook | context-watch | Past 300k tokens (`KIT_CONTEXT_SOFT_LIMIT`), tells Claude once per 100k to finish the task, tick plan.md, updates the plan's Status, then asks: continue here or resume in a new session |
 | Hook | git-guard | Blocks `git add -A/./-u/*`, `commit -a/--no-verify/-n/--amend`, `push` (needs `python3`) |
 
 ## Install

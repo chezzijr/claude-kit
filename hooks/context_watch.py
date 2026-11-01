@@ -48,9 +48,10 @@ def main():
     except OSError:
         pass
     msg = (f"Context is at {tokens // 1000}k tokens (soft limit {LIMIT // 1000}k). Don't stop mid-task. "
-           "Finish the current task, tick it in plan.md, then tell the user and suggest /compact (or a "
-           "fresh session) before starting the next task. If no plan.md is active, suggest it at the next "
-           "natural break.")
+           "Finish the current task, tick it in plan.md, and update its '## Status' section (done, next, "
+           "open issues, decisions). Then tell the user the context size and ask: continue here, or "
+           "resume the plan in a new session. Don't suggest /compact or /clear. No plan.md active? Offer "
+           "to write a short handoff note to ~/.claude/plans/ at the next natural break.")
     print(json.dumps({"hookSpecificOutput": {"hookEventName": h.get("hook_event_name", "PostToolUse"),
                                              "additionalContext": msg}}))
 
