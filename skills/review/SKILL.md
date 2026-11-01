@@ -25,7 +25,7 @@ Identify the **diff / changed lines** as the subject (e.g. `git diff`, a PR, or 
 **Decide prosecutor count:** default **2** (State & Lifecycle + Contract & Spec). Scale to **3** (add Security & Trust) when the diff touches auth, authz, payments, input handling, secrets, or crypto.
 
 ### Phase 1 — Prosecution (parallel)
-Dispatch one `Agent` with `subagent_type: kit:reviewer` (read-only tools) per prosecutor **in a single message** (parallel). Build each prompt from `references/prosecutor-prompt.md`: concatenate the isolation clause + stance + review procedure + field→skill menu + **one distinct lens** + **one persona wrapper**, then append the diff and repo path.
+Dispatch one `Agent` with `subagent_type: kit:reviewer` (read-only tools) per prosecutor **in a single message** (parallel). Build each prompt from `references/prosecutor-prompt.md`: concatenate the isolation clause + review procedure + field→skill menu + **one distinct lens** + **one persona wrapper**, then append the diff and repo path.
 
 - Each prosecutor gets a **different lens** (1, 2, and — if scaling — 3). Never two prosecutors on the same lens.
 - **Pass only the diff + file paths. Never pass the conversation history, the author's rationale, or the implementation plan.** That isolation is the whole point — enforce it in what you put in the `Agent` prompt.

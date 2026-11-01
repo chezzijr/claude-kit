@@ -13,7 +13,7 @@ agent-to-agent work, and a guard against unsafe git commands.
 | Skill | `/kit:design` | Theme brief to design tokens + design system; exports for web, Tauri, Unity, Godot, Flutter, Qt, TUI |
 | Output style | `kit:plain` | Answer first, example or table, no filler |
 | Agents | `kit:explorer`, `kit:reviewer` | Read-only, fixed terse report formats |
-| Hook | git-guard | Blocks `git add -A/./-u`, `commit --no-verify/-n/--amend`, `push` |
+| Hook | git-guard | Blocks `git add -A/./-u/*`, `commit -a/--no-verify/-n/--amend`, `push` (needs `python3`) |
 
 ## Install
 

@@ -3,7 +3,7 @@
 SKILL.md dispatches ONE `Agent` as the defender, AFTER all prosecutors return. Build its prompt from:
 **[Isolation clause] + [Defender role] + [Refute procedure] + [Evidence standard] + [Field→skill menu] + [the charges + diff + repo path]**.
 
-The defender is the stage that kills false positives. Without it, "guilty until proven innocent" prosecutors flood the user with overcorrection noise (see Context in the plan — Systematic Overcorrection finding).
+The defender is the stage that kills false positives. Without it, "guilty until proven innocent" prosecutors flood the user with overcorrection noise.
 
 ---
 

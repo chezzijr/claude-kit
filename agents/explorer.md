@@ -1,7 +1,6 @@
 ---
 name: explorer
 description: Read-only codebase search. Use for broad questions that need many files read (where is X used, every caller of Y, all paths with the same root cause). Returns facts with file:line, not file dumps.
-tools: Read, Grep, Glob, Bash
 disallowedTools: Edit, Write, NotebookEdit
 ---
 

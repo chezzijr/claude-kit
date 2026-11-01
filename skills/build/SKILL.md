@@ -52,7 +52,7 @@ yourself before ticking the box.
 Before saying "done":
 1. Run the tests, build and lint for every touched area. Show the output.
 2. Check every affected site in plan.md is ticked. Untick means not done.
-3. Run `/kit:review` on the diff. Fix blocker findings, re-run the checks.
+3. Run `/kit:review` on the diff. Fix critical and high findings, re-run the checks.
 4. Commit per CLAUDE.md rules: stage files by name, single-line conventional message, show the
    staged list and message to the user first. Pushing is the user's call.
 

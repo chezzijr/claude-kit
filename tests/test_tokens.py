@@ -112,5 +112,68 @@ class Check(unittest.TestCase):
             self.assertEqual(run("check", d).returncode, 0)
 
 
+class ReviewFixes(unittest.TestCase):
+    def test_check_scans_repo_under_a_build_dir(self):  # T1
+        with tempfile.TemporaryDirectory() as d:
+            app = Path(d) / "build" / "app"
+            app.mkdir(parents=True)
+            (app / "a.css").write_text(".a { color: #ff0000; }\n")
+            (app / "node_modules").mkdir()
+            (app / "node_modules" / "x.css").write_text(".x { color: #00ff00; }\n")
+            r = run("check", str(app))
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("#ff0000", r.stdout)
+            self.assertNotIn("#00ff00", r.stdout)
+
+    def test_check_missing_path_errors(self):  # T1
+        self.assertEqual(run("check", "/nonexistent/kit-test").returncode, 2)
+
+    def test_duration_object_form(self):  # T2
+        t = tokens.load_dict({"motion": {"fast": {"$type": "duration", "$value": {"value": 200, "unit": "ms"}}}})
+        self.assertIn("--motion-fast: 200ms;", tokens.export(t, "css"))
+        self.assertIn("Duration(milliseconds: 200)", tokens.export(t, "flutter"))
+        self.assertIn("0.2", tokens.export(t, "godot"))
+
+    def test_alpha_kept_and_composited(self):  # T3
+        self.assertLess(tokens.contrast("#00000000", "#ffffff"), 1.01)  # transparent fg = bg
+        t = tokens.load_dict({"color": {"scrim": {"$type": "color", "$value": "#00000080"}}})
+        self.assertIn("Color(0x80000000)", tokens.export(t, "flutter"))
+
+    def test_alias_chain_type(self):  # T4
+        t = tokens.load_dict({"color": {"base": {"$type": "color", "$value": "#123456"}},
+                              "x": {"mid": {"$value": "{color.base}"}, "top": {"$value": "{x.mid}"}}})
+        self.assertEqual(t["x.top"]["type"], "color")
+
+    def test_contrast_with_no_pairs_fails(self):  # T5
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "t.json"
+            p.write_text(json.dumps({"color": {"brand": {"$type": "color", "$value": "#ff0000"}}}))
+            self.assertEqual(run("contrast", str(p)).returncode, 1)
+
+    def test_tailwind_groups(self):  # T6
+        t = tokens.load_dict({"size": {"icon": {"$type": "dimension", "$value": "20px"}},
+                              "font": {"size": {"md": {"$type": "dimension", "$value": "15px"}}},
+                              "z": {"modal": {"$type": "number", "$value": 50}}})
+        out = tokens.export(t, "tailwind")
+        self.assertNotIn('"extend": {\n    "extend"', out)
+        self.assertIn('"spacing"', out)
+        self.assertIn('"icon": "var(--size-icon)"', out)
+        self.assertIn('"md": "var(--font-size-md)"', out)
+
+    def test_string_font_weight(self):  # T7
+        t = tokens.load_dict({"font": {"weight": {"b": {"$type": "fontWeight", "$value": "bold"}}}})
+        self.assertIn("FontWeight.w700", tokens.export(t, "flutter"))
+
+    def test_tailwind_is_valid_js(self):  # TEST1: at least one exporter is syntax-checked
+        import shutil
+        if not shutil.which("node"):
+            self.skipTest("node not installed")
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "tailwind.config.mjs"
+            f.write_text(tokens.export(tokens.load(EXAMPLE), "tailwind"))
+            r = subprocess.run(["node", "--check", str(f)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
