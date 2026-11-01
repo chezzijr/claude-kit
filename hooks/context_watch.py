@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Soft context limit. On UserPromptSubmit and PostToolUse, read the main thread's latest token
 count from the transcript; past the limit, tell Claude once per 100k band to checkpoint at the next
-task boundary. Never blocks anything. Limit: KIT_CONTEXT_SOFT_LIMIT (default 300000).
+task boundary. Dropping a band below the limit (a compact) re-arms the warning. Never blocks anything. Limit: KIT_CONTEXT_SOFT_LIMIT (default 300000).
 """
 import json
 import os
@@ -23,6 +23,8 @@ def context_tokens(transcript):
             e = json.loads(line)
         except json.JSONDecodeError:
             continue
+        if e.get("type") == "system" and e.get("subtype") == "compact_boundary":
+            return 0                     # older usage is from before the compact
         u = e.get("message", {}).get("usage") if e.get("type") == "assistant" else None
         if u and not e.get("isSidechain"):
             return u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0) + u.get("cache_read_input_tokens", 0)
@@ -37,10 +39,15 @@ def main():
         tokens = context_tokens(h["transcript_path"])
     except Exception:
         return                           # never break the session over a status hint
+    state = Path(os.environ.get("CLAUDE_PLUGIN_DATA", "/tmp")) / f"context-watch-{h.get('session_id', 'x')}"
     if tokens < LIMIT:
+        if tokens < LIMIT - BAND:        # well under (a compact): warn again next time
+            try:
+                state.unlink(missing_ok=True)
+            except OSError:
+                pass
         return
     band = tokens // BAND
-    state = Path(os.environ.get("CLAUDE_PLUGIN_DATA", "/tmp")) / f"context-watch-{h.get('session_id', 'x')}"
     try:
         if state.exists() and int(state.read_text() or 0) >= band:
             return

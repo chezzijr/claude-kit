@@ -55,6 +55,25 @@ class ContextWatch(unittest.TestCase):
                            capture_output=True, text=True, env=self.env)
         self.assertEqual(json.loads(r.stdout)["hookSpecificOutput"]["hookEventName"], "UserPromptSubmit")
 
+    def test_compact_boundary_hides_old_usage(self):
+        boundary = json.dumps({"type": "system", "subtype": "compact_boundary"})
+        self.assertIsNone(self.run_hook([turn(348_000), boundary]))
+        self.assertIsNone(self.run_hook([turn(348_000), boundary, turn(70_000)]))
+
+    def test_warns_again_after_dropping_below(self):
+        self.assertIn("310k", self.run_hook([turn(310_000)]))
+        self.assertIsNone(self.run_hook([turn(70_000)]))           # compacted: state reset
+        self.assertIn("320k", self.run_hook([turn(320_000)]))
+
+    def test_small_dip_does_not_rearm(self):
+        self.assertIn("310k", self.run_hook([turn(310_000)]))
+        self.assertIsNone(self.run_hook([turn(295_000)]))
+        self.assertIsNone(self.run_hook([turn(305_000)]))
+
+    def test_state_path_error_is_silent(self):
+        (Path(self.d.name) / "context-watch-s1").mkdir()
+        self.assertIsNone(self.run_hook([turn(10_000)]))
+
     def test_bad_input_is_silent(self):
         r = subprocess.run([sys.executable, "-I", str(HOOK)], input="not json", capture_output=True, text=True)
         self.assertEqual((r.returncode, r.stdout), (0, ""))
