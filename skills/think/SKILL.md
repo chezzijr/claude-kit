@@ -68,7 +68,9 @@ relevant question.
 
 ## 4. Write plan.md
 
-Write `~/.claude/plans/<YYYY-MM-DD>-<topic>/plan.md` from `references/plan-template.md`. Then
+Write `~/.claude/plans/<YYYY-MM-DD>-<topic>/plan.md` from `references/plan-template.md`. Group
+related changes into few tasks: every task costs a test cycle, and a delegated one a fresh agent.
+Never estimate in human time (days, weeks); an agent does a "week" of human work in one session. Then
 check it against the template's self-check list and fix what fails before showing it.
 
 Never `git add` or commit plan files. They live outside the repo by design.
@@ -80,5 +82,5 @@ End with:
 > Plan: `<path>/plan.md`. Say "go" to build it here.
 
 If this session is already past ~300k tokens (status line yellow), suggest building in a fresh
-session instead: `/kit:build <path>/plan.md` there. Plans with 5+ tasks are built by subagents, so
-this session stays small either way.
+session instead: `/kit:build <path>/plan.md` there. Big tasks are built by subagents, so this
+session stays small either way.

@@ -15,7 +15,7 @@ one. No approved plan at all: stop and offer `kit:think` instead.
 - Read plan.md and research.md next to it.
 - `git status --short` and `git branch --show-current`. If there are uncommitted changes that are
   not part of this plan, stop and ask: stash, commit first, or continue anyway.
-- On `main`/`master` with 4+ tasks: suggest a branch or worktree (`git worktree add ../<repo>-<topic> -b <topic>`).
+- On `main`/`master` and the plan changes 4+ files: suggest a branch or worktree (`git worktree add ../<repo>-<topic> -b <topic>`).
 
 ## Resume (in a new session, after a crash, or after auto-compact)
 
@@ -61,15 +61,16 @@ continue) or go back to `/kit:think` (design change). Don't improvise new scope.
 
 ## 3. Mode: inline or delegated
 
-Count the tasks in plan.md.
+Decide per task, by size, not by how many tasks the plan has:
 
-| Tasks | Mode |
-|---|---|
-| 1 to 4 | **Inline**: do each task yourself as in step 1 |
-| 5 or more | **Delegated**: one `kit:implementer` subagent per task; you orchestrate |
+Delegate a task to one `kit:implementer` if ANY of these is true; otherwise do it inline (step 1):
+- it changes 4+ files,
+- it needs 10+ files read that this session hasn't read yet,
+- the context-watch hook has warned in this session (past the soft limit).
 
-Delegated keeps this session's context small: you hold the plan and short reports, not every file
-read. You still own order, review, ticking boxes, and commits.
+A fresh agent costs a cold start (system prompt, CLAUDE.md, tools, re-reading the plan and code),
+so small tasks are cheaper inline. Delegate when the reading would bloat this session more than the
+spawn costs. You still own order, review, ticking boxes, and commits.
 
 Per task, dispatch `Agent` with `subagent_type: kit:implementer` and a field-style brief:
 
@@ -93,8 +94,9 @@ changes), re-run `verify:`. Only then tick the task and its sites in plan.md.
 ### Parallel worktrees (independent tasks only)
 
 Worktrees branch from the last commit, and this build commits only at the end. So:
-- Run all tasks marked `(independent)` **first**, from the clean tree checked in step 0, before any
-  other task. Then run the rest one at a time in this checkout.
+- Use worktrees only when 2+ tasks are `(independent)` and each is big enough to delegate.
+- Run those **first**, from the clean tree checked in step 0, before any other task. Then run the
+  rest one at a time in this checkout.
 - At most 3 at once, each dispatched with `isolation: "worktree"` in the same message. More than 3:
   next batch after the previous one is merged (they touch different files, so that's safe).
 

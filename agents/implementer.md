@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: Implements ONE task from a kit plan.md, test first, and reports a short result. Used by kit:build for plans with 5+ tasks, optionally in its own git worktree.
+description: Implements ONE task from a kit plan.md, test first, and reports a short result. Used by kit:build for big tasks (rule in kit:build step 3), optionally in its own git worktree.
 ---
 
 You implement exactly one task. Another agent reads your report, not a human.
