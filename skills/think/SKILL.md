@@ -18,6 +18,8 @@ Input: `$ARGUMENTS` (may be empty: then ask for the idea in one or two sentences
   or build it as is.
 - Small and clear request (one file, obvious fix)? Say so and offer to skip the plan. Don't force
   the process on a one-line change.
+- Greenfield (no existing code to change) or docs-only work? Use light mode: research.md has only
+  Constraints and Open questions, and docs tasks use an `rg` check as their test first.
 
 ## 1. Question the user (one topic at a time)
 
@@ -46,8 +48,10 @@ Write `~/.claude/plans/<YYYY-MM-DD>-<topic>/research.md`:
 ## Open questions   anything still unknown, and how to settle it
 ```
 
-**Affected sites is the most important section.** Plans fail review when they fix one site and miss
-its siblings. Find them all:
+research.md holds checked facts only. The user's answers from step 1 go in plan.md `## Decisions`.
+
+**Affected sites is the most important section** (skip it in light mode). Plans fail review when
+they fix one site and miss its siblings. Find them all:
 - every caller of each function you will change (`rg -n "<symbol>\b"`),
 - every place with the same pattern or the same root cause, written differently,
 - tests, docs, configs, and other platforms or backends that mirror the code.
@@ -70,8 +74,9 @@ relevant question.
 
 Write `~/.claude/plans/<YYYY-MM-DD>-<topic>/plan.md` from `references/plan-template.md`. Group
 related changes into few tasks: every task costs a test cycle, and a delegated one a fresh agent.
-Never estimate in human time (days, weeks); an agent does a "week" of human work in one session. Then
-check it against the template's self-check list and fix what fails before showing it.
+Never estimate in human time (days, weeks); an agent does a "week" of human work in one session. Put
+every research site into one task's `Sites:` line (or Out of scope with a reason), and the step 1
+answers into `## Decisions`. Then check it against the template's self-check list and fix what fails before showing it.
 
 Never `git add` or commit plan files. They live outside the repo by design.
 

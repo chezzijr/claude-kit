@@ -39,6 +39,8 @@ class ContextWatch(unittest.TestCase):
         msg = self.run_hook([turn(120_000), turn(310_000)])
         self.assertIn("310k", msg)
         self.assertIn("plan.md", msg)
+        self.assertIn("## Decisions", msg)
+        self.assertIn("replace its '## Status'", msg)
         self.assertIsNone(self.run_hook([turn(340_000)]))          # same 300k band: no repeat
         self.assertIn("405k", self.run_hook([turn(405_000)]))      # next band: warn again
 

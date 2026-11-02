@@ -13,6 +13,9 @@ one. No approved plan at all: stop and offer `kit:think` instead.
 ## 0. Start
 
 - Read plan.md and research.md next to it.
+- Old-format plan (tasks have `Files:`, a separate `## Affected sites` list, no `## Decisions`):
+  use each task's `Files:` as its Sites, and tick the old site boxes along with their task. Before
+  you first replace `## Status`, move any decisions in it into a new `## Decisions` section.
 - `git status --short` and `git branch --show-current`. If there are uncommitted changes that are
   not part of this plan, stop and ask: stash, commit first, or continue anyway.
 - On `main`/`master` and the plan changes 4+ files: suggest a branch or worktree (`git worktree add ../<repo>-<topic> -b <topic>`).
@@ -25,8 +28,9 @@ plan.md is the checkpoint, not the conversation. Re-read plan.md and research.md
    done. Run its verify command. Passes → tick it. Fails → finish it from the current state.
 3. Leftover worktrees (`git worktree list`): merge any `done` work as in step 3, remove the rest.
 
-Keep plan.md's `## Status` section current after every task (3 to 6 lines: done, next, open
-issues, decisions made during the build). It's what a new session reads instead of this chat.
+Replace plan.md's `## Status` section after every task, never append (3 to 6 lines: done, next,
+open issues). It's what a new session reads instead of this chat. Decisions made during the build
+go in `## Decisions`; the task ticks already record what was done.
 
 When the context-watch hook says context is past the soft limit: finish the current task, tick it,
 update `## Status`, then tell the user the size and ask: continue here, or start a new session and
@@ -40,7 +44,7 @@ loses detail; plan.md doesn't.
 2. Make the change. Smallest diff that fixes the root cause. Reuse what exists. No extra features.
    Never weaken, skip or delete a test to make it pass. If the test itself is wrong, say why and ask.
 3. Run the task's verify command and the tests for the touched area. Show the real output.
-4. Tick the task's box (and its affected sites) in plan.md.
+4. Tick the task's box in plan.md.
 
 Commands:
 - Wrap tests and builds in `timeout` (for example `timeout 600 cargo test -p vm`) so a hung run
@@ -77,16 +81,15 @@ Per task, dispatch `Agent` with `subagent_type: kit:implementer` and a field-sty
 ```
 plan: <abs path to plan.md>
 task: <n> <name>
-files: <from plan, repo-relative>
+sites: <the task's Sites lines, repo-relative>
 test-first: <from plan>
 verify: <from plan>
-affected-sites: <the sites this task covers>
-constraints: work only in your current directory; smallest diff; touch only these files; no commit;
+constraints: work only in your current directory; smallest diff; touch only these sites; no commit;
   stop as blocked if the plan is wrong
 ```
 
 Then check the report yourself: read the diff (`git diff HEAD -- <files>`, which also shows staged
-changes), re-run `verify:`. Only then tick the task and its sites in plan.md.
+changes), re-run `verify:`. Only then tick the task in plan.md.
 - `status: blocked` → step 2 (talk to the user).
 - `status: test-passes-before-change` → the test proves nothing or the behaviour already exists.
   Check which; fix the test in plan.md, or tick the task as already done with the evidence.
@@ -113,8 +116,9 @@ When a worktree implementer reports `done`, bring its work into this checkout on
 
 Before saying "done":
 1. Run the tests, build and lint for every touched area. Show the output.
-2. Check every affected site in plan.md is ticked. Untick means not done.
-3. Run `/kit:review` on the diff. Fix critical and high findings, re-run the checks.
+2. Check every task in plan.md is ticked. Untick means not done.
+3. Run `/kit:review` on the diff. Findings you fix (critical and high at least) become new tasks in
+   plan.md (Sites, test first, verify), built like the others. Then re-run the checks.
 4. Commit per CLAUDE.md rules: stage files by name, single-line conventional message, show the
    staged list and message to the user first. Pushing is the user's call.
 
