@@ -5,6 +5,16 @@ Research: `./research.md`. Date: <YYYY-MM-DD>. Repo: `<absolute path>`, branch `
 ## Goal
 <one or two sentences: what changes for the user, and how we know it works>
 
+## Acceptance
+Run: `<command, URL or entry point that starts the app locally>`
+Data: <how the app starts with throwaway data (temp DB, fresh data dir, seed script), or
+shared (<reason>). kit:tester explores (double submit, junk input) only on throwaway data>
+1. <user action> → <what the user sees>
+2. ...
+<3 to 8 scenarios from the user's view, agreed with the user. Or: none (<reason>), for example a
+library, a refactor with no visible change, or docs only. kit:build hands this section, and only
+this section, to kit:tester>
+
 ## Decisions
 <what the user decided and why, one line each. build adds decisions made while building>
 
@@ -36,6 +46,7 @@ parallel worktrees when 2+ of them are big enough to delegate. Order the rest so
 ---
 Self-check before showing the plan (fix anything that fails):
 - [ ] Every affected site in research.md is in one task's Sites, or in Out of scope with a reason.
+- [ ] Acceptance has a Run line and 3 to 8 user scenarios, or none with a reason.
 - [ ] Every task has a test-first line and a verify command with the expected result.
 - [ ] No task says "update", "handle" or "refactor" without naming what exactly.
 - [ ] No two tasks could merge without making their test unclear. If they could, merge them.

@@ -27,6 +27,8 @@ Identify the **diff / changed lines** as the subject (e.g. `git diff`, a PR, or 
 ### Phase 1 — Prosecution (parallel)
 Dispatch one `Agent` with `subagent_type: kit:reviewer` (read-only tools) per prosecutor **in a single message** (parallel). Build each prompt from `references/prosecutor-prompt.md`: concatenate the isolation clause + review procedure + field→skill menu + **one distinct lens** + **one persona wrapper**, then append the diff and repo path.
 
+The Lens 2 prosecutor's `Agent` call passes `model: "sonnet"`: a different model has different blind spots, and the defender filters its charges. The other prosecutors pass no model.
+
 - Each prosecutor gets a **different lens** (1, 2, and — if scaling — 3). Never two prosecutors on the same lens.
 - **Pass only the diff + file paths. Never pass the conversation history, the author's rationale, or the implementation plan.** That isolation is the whole point — enforce it in what you put in the `Agent` prompt.
 - Agents have read-only tools and can run tests to prove a charge; don't pre-digest rules, the menu tells them what to invoke.

@@ -48,7 +48,7 @@ Each prosecutor gets a **different lens** (and a matching persona). Default 2 pr
 ### Lens 1 — State & Lifecycle  *(default prosecutor #1)*
 > Your lens: **state, lifecycle, impossible states.** Hunt concurrency/races, ordering/re-entrancy, partial failure (step 2 of 3 throws?), resource leaks (connections, files, locks, listeners), uninitialized/stale state, cleanup that doesn't run on the error path, states the code assumes can't happen but can. These bugs live across boundaries — between the change and its callers, retries, teardown — follow the thread aggressively.
 
-### Lens 2 — Contract & Spec  *(default prosecutor #2)*
+### Lens 2 — Contract & Spec  *(default prosecutor #2, runs on Sonnet)*
 > Your lens: **does the code do what it claims?** Hunt boundary/off-by-one errors, null/empty/zero/negative inputs, mismatches between a function's name/signature/docstring and its actual behavior, broken callers when a signature/return-shape changed, type contracts that lie, requirement/spec violations. For each changed function, find the input making it return wrong or throw where it shouldn't.
 
 ### Lens 3 — Security & Trust  *(prosecutor #3, on auth/payment/input diffs)*

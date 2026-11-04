@@ -28,7 +28,9 @@ Input: `$ARGUMENTS` (may be empty: then ask for the idea in one or two sentences
   The user can always pick "Other" and type. Up to 4 independent questions per call.
 - Plain-text questions only for open answers ("describe the feature"). Still give your best guess.
 - Ask only what the code can't answer. Look it up instead of asking.
-- Stop asking once goal, scope, constraints and "done means..." are clear.
+- Stop asking once goal, scope, constraints and "done means..." are clear. For an app with users,
+  "done means" is 3 to 8 acceptance scenarios from the user's view ("open /login, enter a wrong
+  password → see 'Wrong password', stay on the page"). Agree them with the user before any code.
 
 Push back, once, when you see:
 - **YAGNI**: a feature, config or abstraction nobody needs yet. Offer the smaller version.
@@ -59,6 +61,8 @@ they fix one site and miss its siblings. Find them all:
 List each site as `path:line | why it's affected | change needed`, and write the search commands
 you ran. For broad searches, send `kit:explorer` subagents with a field-style brief (`question:`,
 `scope:`, `return: path:line | fact`). Check API and library behaviour in the docs, not from memory.
+For library or API behaviour, and for "how do others solve this?", send `kit:research` (`question:`,
+`kind: docs|prior-art`, `context:` versions, `return:`). `kit:explorer` stays for our own code.
 
 ## 3. Agree the design
 
@@ -76,7 +80,7 @@ Write `~/.claude/plans/<YYYY-MM-DD>-<topic>/plan.md` from `references/plan-templ
 related changes into few tasks: every task costs a test cycle, and a delegated one a fresh agent.
 Never estimate in human time (days, weeks); an agent does a "week" of human work in one session. Put
 every research site into one task's `Sites:` line (or Out of scope with a reason), and the step 1
-answers into `## Decisions`. Then check it against the template's self-check list and fix what fails before showing it.
+answers into `## Decisions`, and the agreed scenarios into `## Acceptance` (or `none (<reason>)`). Then check it against the template's self-check list and fix what fails before showing it.
 
 Never `git add` or commit plan files. They live outside the repo by design.
 

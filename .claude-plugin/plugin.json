@@ -1,6 +1,6 @@
 {
   "name": "kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "One skill per job: think, build, debug, review, visualize, design. Plain output style, terse agents, git guard.",
   "author": { "name": "chezzijr" }
 }

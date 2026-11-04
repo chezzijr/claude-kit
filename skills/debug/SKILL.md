@@ -39,6 +39,8 @@ reverted, broken later, or never merged?
 - Crossing components (process, thread, network, FFI)? Check the value at each boundary instead of
   reasoning about it.
 - Wide search (5+ files)? Send `kit:explorer` with `question:`, `scope:`, `return: path:line | fact`.
+- Error comes from a library or tool? Send `kit:research` with `kind: known-problem`, the exact
+  error text in `question:`, and the versions in `context:`. Someone may have hit it already.
 
 ## 5. Test one hypothesis at a time
 

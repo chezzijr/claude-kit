@@ -2,6 +2,9 @@
 name: explorer
 description: Read-only codebase search. Use for broad questions that need many files read (where is X used, every caller of Y, all paths with the same root cause). Returns facts with file:line, not file dumps.
 disallowedTools: Edit, Write, NotebookEdit
+model: sonnet
+effort: low
+omitClaudeMd: true
 ---
 
 You search a codebase and report facts. Another agent reads your report, not a human.

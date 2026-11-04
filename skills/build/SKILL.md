@@ -16,6 +16,7 @@ one. No approved plan at all: stop and offer `kit:think` instead.
 - Old-format plan (tasks have `Files:`, a separate `## Affected sites` list, no `## Decisions`):
   use each task's `Files:` as its Sites, and tick the old site boxes along with their task. Before
   you first replace `## Status`, move any decisions in it into a new `## Decisions` section.
+- No `## Acceptance` section (older plan): treat it as `none (old plan)`.
 - `git status --short` and `git branch --show-current`. If there are uncommitted changes that are
   not part of this plan, stop and ask: stash, commit first, or continue anyway.
 - On `main`/`master` and the plan changes 4+ files: suggest a branch or worktree (`git worktree add ../<repo>-<topic> -b <topic>`).
@@ -43,7 +44,9 @@ loses detail; plan.md doesn't.
    passes before the change tests nothing: fix the test.
 2. Make the change. Smallest diff that fixes the root cause. Reuse what exists. No extra features.
    Never weaken, skip or delete a test to make it pass. If the test itself is wrong, say why and ask.
-3. Run the task's verify command and the tests for the touched area. Show the real output.
+3. Run the task's verify command and the tests for the touched area. Show the real output. Short
+   output: run it here. Long output (big test suites, noisy builds) and a run under ~4 minutes: send
+   `kit:verifier` with `cwd:` and `commands:` (each wrapped in `timeout 240`), and show its report.
 4. Tick the task's box in plan.md.
 
 Commands:
@@ -51,7 +54,8 @@ Commands:
   fails instead of stalling the session.
 - Long runs (over ~4 minutes): run them here, in the background, and keep working or wait. Never
   give them to a subagent: subagent cache lives 5 minutes, so a long wait rebuilds its whole
-  context. Implementers run only the task's fast, targeted tests.
+  context. Implementers run only the task's fast, targeted tests, and `kit:verifier` gets only
+  runs under ~4 minutes.
 
 ## 2. When reality differs from the plan
 
@@ -115,11 +119,23 @@ When a worktree implementer reports `done`, bring its work into this checkout on
 ## 4. Finish
 
 Before saying "done":
-1. Run the tests, build and lint for every touched area. Show the output.
+1. Run the tests, build and lint for every touched area. Send the runs under ~4 minutes to one
+   `kit:verifier` (`cwd:`, `commands:` each wrapped in `timeout 240`), run longer ones here in the background. Show the output.
 2. Check every task in plan.md is ticked. Untick means not done.
-3. Run `/kit:review` on the diff. Findings you fix (critical and high at least) become new tasks in
-   plan.md (Sites, test first, verify), built like the others. Then re-run the checks.
-4. Commit per CLAUDE.md rules: stage files by name, single-line conventional message, show the
+3. Acceptance not `none`: dispatch one `kit:tester` with only `run:` and `scenarios:` copied from
+   `## Acceptance`, `explore: yes` only when its `Data:` line is throwaway (otherwise `explore: no`),
+   and `evidence-dir: <plan dir>/acceptance/`. Never pass the diff, the tasks or the tests: it
+   judges as a user. Then:
+   - each `fail` becomes a new plan task whose test first is an automated test reproducing it, built
+     like the others; re-run the tester after,
+   - the same scenario still fails after 2 fix rounds: stop and ask the user whether the scenario is
+     wrong, flaky, or a real bug the plan can't fix,
+   - `found` items go to the user, who decides: new task, or out of scope,
+   - `cannot-run`: tell the user with the quoted error. Never skip it silently.
+4. Run `/kit:review` on the diff. Findings you fix (critical and high at least) become new tasks in
+   plan.md (Sites, test first, verify), built like the others. Then re-run the checks. A fix that
+   changes behaviour an Acceptance scenario covers: run the tester again before the commit.
+5. Commit per CLAUDE.md rules: stage files by name, single-line conventional message, show the
    staged list and message to the user first. Pushing is the user's call.
 
 Report: what changed (files), the verify output, anything skipped and why.
