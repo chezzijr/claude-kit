@@ -214,6 +214,17 @@ class CubicBezier(unittest.TestCase):
         self.assertIn('"fast": "var(--motion-duration-fast)"', out)
         self.assertIn('"out": "var(--motion-ease-out)"', out)
 
+    def test_tailwind_motion_keys_dont_collide(self):
+        dur = lambda v: {"$type": "duration", "$value": v}  # noqa: E731
+        t = tokens.load_dict({"motion": {"duration": {"fast": dur("160ms")},
+                                         "toast": {"duration": {"fast": dur("400ms")}}}})
+        out = tokens.export(t, "tailwind")
+        self.assertIn('"fast": "var(--motion-duration-fast)"', out)
+        self.assertIn('"toast-fast": "var(--motion-toast-duration-fast)"', out)
+        clash = tokens.load_dict({"motion": {"fast": dur("120ms"), "duration": {"fast": dur("160ms")}}})
+        with self.assertRaises(ValueError):
+            tokens.export(clash, "tailwind")
+
     def test_unity_curve_comment(self):
         out = tokens.export(tokens.load_dict(CURVES), "unity")
         self.assertIn("USS has no cubic-bezier", out)

@@ -236,10 +236,13 @@ def export_tailwind(t, mode="light"):
             groups["fontFamily"][n.split(".")[-1]] = var
         elif tok["type"] == "fontWeight":
             groups["fontWeight"][n.split(".")[-1]] = var
-        elif tok["type"] == "duration":  # last part: class `duration-fast`, not `duration-duration-fast`
-            groups["transitionDuration"][n.split(".")[-1]] = var
-        elif tok["type"] == "cubicBezier":
-            groups["transitionTimingFunction"][n.split(".")[-1]] = var
+        elif tok["type"] in ("duration", "cubicBezier"):
+            # drop the group word: class `duration-fast`, not `duration-duration-fast`
+            group = "transitionDuration" if tok["type"] == "duration" else "transitionTimingFunction"
+            mkey = "-".join(p for p in n.split(".")[1:] if p not in ("duration", "ease")) or key
+            if mkey in groups[group]:
+                raise ValueError(f"tailwind: {n} and {groups[group][mkey]} both map to {group}.{mkey}; rename one")
+            groups[group][mkey] = var
         elif tok["type"] == "dimension" and top == "font":
             groups["fontSize"][n.split(".")[-1]] = var
         elif tok["type"] == "dimension":  # other sizes (icons, widths) are usable via w-/h-/p- utilities
