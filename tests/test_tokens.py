@@ -237,6 +237,13 @@ class CubicBezier(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("Cubic(0.2, 0, 0, 1)", r.stdout)
 
+    def test_check_ignores_cubic_outside_dart_literals(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "a.dart").write_text('Text("Cubic(x)");\n')
+            (Path(d) / "b.py").write_text("curve = Cubic(0.2, 0, 0, 1)\n")
+            r = run("check", d)
+            self.assertEqual(r.returncode, 0, r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

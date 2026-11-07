@@ -394,7 +394,9 @@ SKIP_DIRS = {"node_modules", ".git", "dist", "build", "target", ".venv", "__pyca
 HEX = re.compile(r"(?<![\w&/])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b")
 DART_HEX = re.compile(r"Color\(0x[0-9a-fA-F]{8}\)")
 PX = re.compile(r"(?<![\w.-])(\d*\.?\d+)px\b")
-BEZIER = re.compile(r"cubic-bezier\([^)]*\)|\bCubic\([^)]*\)")
+BEZIER = re.compile(r"cubic-bezier\([^)]*\)")
+NUM = r"\s*-?\d*\.?\d+\s*"
+DART_CUBIC = re.compile(rf"\bCubic\((?:{NUM},){{3}}{NUM}\)")  # Dart only, 4 number literals
 
 
 def check(paths):
@@ -416,6 +418,8 @@ def check(paths):
             if "kit-allow" in line:
                 continue
             found = HEX.findall(line) + DART_HEX.findall(line) + BEZIER.findall(line)
+            if f.suffix == ".dart":
+                found += DART_CUBIC.findall(line)
             found += [m + "px" for m in PX.findall(line) if float(m) not in (0.0, 1.0)]
             if found:
                 hits.append(f"{f}:{i} | raw value {', '.join(found)} | use a token")
