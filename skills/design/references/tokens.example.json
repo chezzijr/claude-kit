@@ -14,7 +14,7 @@
   },
   "font": {
     "family": {
-      "body": { "$type": "fontFamily", "$value": ["Inter", "system-ui", "sans-serif"] },
+      "body": { "$type": "fontFamily", "$value": ["system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"] },
       "mono": { "$type": "fontFamily", "$value": ["JetBrains Mono", "ui-monospace", "monospace"] }
     },
     "size": {
@@ -41,8 +41,20 @@
     "lg": { "$type": "dimension", "$value": "14px" }
   },
   "motion": {
-    "fast":   { "$type": "duration", "$value": "120ms" },
-    "normal": { "$type": "duration", "$value": "200ms" }
+    "$description": "Duration tiers and easing curves. Springs: $extensions.kit.spring (damping 1 = no overshoot, response = seconds to settle); see motion.md.",
+    "duration": {
+      "$type": "duration",
+      "press":  { "$value": "120ms" },
+      "fast":   { "$value": "160ms" },
+      "normal": { "$value": "220ms" },
+      "slow":   { "$value": "400ms" }
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "out":    { "$value": [0.23, 1, 0.32, 1], "$extensions": { "kit": { "spring": { "damping": 1.0, "response": 0.4 } } } },
+      "in-out": { "$value": [0.77, 0, 0.175, 1] },
+      "drawer": { "$value": [0.32, 0.72, 0, 1] }
+    }
   },
   "breakpoint": {
     "sm": { "$type": "dimension", "$value": "640px" },

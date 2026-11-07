@@ -175,5 +175,57 @@ class ReviewFixes(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
 
 
+CURVES = {"motion": {"ease": {"out": {"$type": "cubicBezier", "$value": [0.23, 1, 0.32, 1]}}}}
+
+
+class CubicBezier(unittest.TestCase):
+    def test_cubic_bezier_exports(self):
+        t = tokens.load_dict(CURVES)
+        self.assertIn("--motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);", tokens.export(t, "css"))
+        self.assertIn('"transitionTimingFunction"', tokens.export(t, "tailwind"))
+        flutter = tokens.export(t, "flutter")
+        self.assertIn("Cubic(0.23, 1.0, 0.32, 1.0)", flutter)
+        self.assertIn("import 'package:flutter/animation.dart';", flutter)
+        self.assertIn("[0.23, 1.0, 0.32, 1.0]", tokens.export(t, "godot"))
+        unity = tokens.export(t, "unity")
+        self.assertNotIn("cubic-bezier", unity.split(":root")[1].split("}")[0])  # not a USS variable
+        self.assertIn("cubic-bezier(0.23, 1, 0.32, 1)", tokens.export(t, "tui"))
+
+    def test_cubic_bezier_invalid(self):
+        for bad in ([1.5, 0, 0.3, 1], [0.2, 0, 0.3], ["a", 0, 0.3, 1], "ease-out",
+                    [0.2, float("nan"), 0.3, 1], [0.2, 0, 0.3, float("inf")]):
+            t = tokens.load_dict({"e": {"$type": "cubicBezier", "$value": bad}})
+            with self.assertRaises(ValueError, msg=bad):
+                tokens.export(t, "css")
+
+    def test_check_flags_raw_cubic_bezier(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "a.css").write_text(".a { transition: opacity var(--motion-duration-fast) cubic-bezier(0.2, 0, 0, 1); }\n")
+            (Path(d) / "ok.css").write_text(".a { transition-timing-function: var(--motion-ease-out); }\n")
+            r = run("check", d)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("a.css:1", r.stdout)
+            self.assertNotIn("ok.css", r.stdout)
+
+    def test_tailwind_motion_keys(self):
+        t = tokens.load_dict({"motion": {"duration": {"fast": {"$type": "duration", "$value": "160ms"}},
+                                         **CURVES["motion"]}})
+        out = tokens.export(t, "tailwind")
+        self.assertIn('"fast": "var(--motion-duration-fast)"', out)
+        self.assertIn('"out": "var(--motion-ease-out)"', out)
+
+    def test_unity_curve_comment(self):
+        out = tokens.export(tokens.load_dict(CURVES), "unity")
+        self.assertIn("USS has no cubic-bezier", out)
+        self.assertNotIn("take it inline", [l for l in out.splitlines() if "ease-out" in l][0])
+
+    def test_check_flags_raw_dart_cubic(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "a.dart").write_text("final c = Cubic(0.2, 0, 0, 1);\n")
+            r = run("check", d)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("Cubic(0.2, 0, 0, 1)", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
