@@ -23,22 +23,38 @@ Never invent a one-off colour or size in UI code.
 
 ## New system
 
-1. **Brief.** Ask, one at a time with a recommended answer: mood (3 words), light/dark/both,
+1. **Brief.** Ask, one at a time with a recommended answer: mood (3 words), product mode
+   (marketing / tool / reading / game), colour strategy (restrained / committed / full / drenched),
    accent colour, density (compact / comfortable), platforms, any brand colours or fonts. Skip what
    the user already said.
-2. **Tokens.** Write `design/tokens.json` in the DTCG format, shaped like
+   - Use scene: one sentence on who uses it, where, and in what light. The scene decides light,
+     dark or both. Never pick dark or light by habit.
+   - "Clean and modern" is not a mood. Ask again until the 3 words would rule something out.
+2. **Direction.** Pick 1 or 2 presets from `references/presets.md` that fit the mode and scene.
+   Then write:
+   - Thesis: one sentence that says what the UI puts first and what it gives up.
+   - Signature: the one element people will remember. Spend the boldness there, nowhere else.
+   - Mirror test: would a similar product get this exact result? If yes, change the preset mix,
+     the signature or the accent, and test again.
+   Show these Picks (presets, thesis, signature, mirror test answer) to the user. Wait for an ok
+   before writing tokens.
+3. **Tokens.** Write `design/tokens.json` in the DTCG format, shaped like
    `references/tokens.example.json`:
    - semantic colour names: `bg surface fg muted border accent accent-fg danger ok focus` (add
      more if needed, never name by hue like `orange-500` in UI code),
    - light value in `$value`, dark in `$extensions.mode.dark`,
-   - a type scale with 4 to 6 steps (ratio about 1.2), a 4-px-based spacing scale, 3 radii, 2 durations.
-3. **Contrast.** Run `tokens.py contrast design/tokens.json`. Fix every FAIL by changing the colour,
+   - a type scale with 4 to 6 steps (ratio about 1.2), a 4-px-based spacing scale, 3 radii,
+   - motion: duration tiers `motion.duration.{press,fast,normal,slow}` and `cubicBezier` curves
+     `motion.ease.{out,in-out,drawer}`. Spring values go in `$extensions.kit.spring` on a curve
+     token. No exporter reads them: on platforms with springs, copy them by hand as a damping
+     ratio (see `references/motion.md`).
+4. **Contrast.** Run `tokens.py contrast design/tokens.json`. Fix every FAIL by changing the colour,
    not the threshold.
-4. **System.** Write `design/design.md` from `references/design-system.md`. Fill every section for
+5. **System.** Write `design/design.md` from `references/design-system.md`. Fill every section for
    this project's components.
-5. **Export** for each platform (table below) into the project's usual place. Generated files say
+6. **Export** for each platform (table below) into the project's usual place. Generated files say
    "do not edit": change tokens.json and re-export instead.
-6. **Show it.** Build a small preview: every component in every state, in light and dark (for web
+7. **Show it.** Build a small preview: every component in every state, in light and dark (for web
    use `kit:visualize`'s HTML shell). Ask the user for changes before building real screens.
 
 ## Platforms
@@ -55,6 +71,10 @@ Never invent a one-off colour or size in UI code.
 
 ## Rules for UI code
 
+The brief wins: if the user pinned a look, a ban or preset rule never overrides it.
+
+- No item from `references/anti-patterns.md`. Don't swap one cliché for another.
+- Motion follows `references/motion.md`.
 - Colours, sizes, spacing, radius and durations come from tokens. `0`, `1px` hairlines and
   percentages are fine.
 - Every interactive element has all states from design.md: default, hover, pressed, focus

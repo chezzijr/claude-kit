@@ -1,5 +1,13 @@
 # UI checklist (per screen touched)
 
+Direction
+- [ ] The screen follows the thesis in design.md
+- [ ] The signature element is used where design.md says, and boldness is spent only there
+- [ ] Mirror test: a similar product would not get this exact screen
+
+Bans
+- [ ] Nothing from `anti-patterns.md`, unless design.md lists it as an exception
+
 Tokens
 - [ ] `tokens.py check` passes for the changed files
 - [ ] No new colour or size outside tokens.json
