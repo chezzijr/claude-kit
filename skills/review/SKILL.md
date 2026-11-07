@@ -22,6 +22,10 @@ Keeping the judge in the main loop holds this at a 3-agent footprint — same as
 ### Phase 0 — Scope
 Identify the **diff / changed lines** as the subject (e.g. `git diff`, a PR, or named files). The diff is what gets prosecuted; the full repo is *readable* for context but never preloaded into prompts.
 
+**Re-run mode.** This change was already reviewed once (in this session, or plan.md `## Decisions` has `Review: full review done`) and the findings were fixed: the subject is only the fix diff (the lines the fix tasks changed), with 1 prosecutor plus the defender. The prosecutor uses Lens 3 when the fix diff touches auth, input handling, secrets or crypto, otherwise Lens 1. Charges about lines outside the fix diff are out of scope. This run is final: report its findings to the user, never start another fix-and-review round.
+
+**Light mode.** The diff changes only prose: markdown docs, or prompt files (skills, agent definitions, output styles) that agents read. No code, config or scripts. Then run 1 prosecutor (Lens 2, "do the files agree with each other, is any case undefined") and no defender: you judge each charge yourself by reading the cited lines.
+
 **Decide prosecutor count:** default **2** (State & Lifecycle + Contract & Spec). Scale to **3** (add Security & Trust) when the diff touches auth, authz, payments, input handling, secrets, or crypto.
 
 ### Phase 1 — Prosecution (parallel)

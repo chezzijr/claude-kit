@@ -16,7 +16,8 @@ one. No approved plan at all: stop and offer `kit:think` instead.
 - Old-format plan (tasks have `Files:`, a separate `## Affected sites` list, no `## Decisions`):
   use each task's `Files:` as its Sites, and tick the old site boxes along with their task. Before
   you first replace `## Status`, move any decisions in it into a new `## Decisions` section.
-- No `## Acceptance` section (older plan): treat it as `none (old plan)`.
+- No `## Acceptance` section (older plan): treat it as `none (old plan)`. No `## Later` section:
+  add it after `## Out of scope` the first time you need it.
 - `git status --short` and `git branch --show-current`. If there are uncommitted changes that are
   not part of this plan, stop and ask: stash, commit first, or continue anyway.
 - On `main`/`master` and the plan changes 4+ files: suggest a branch or worktree (`git worktree add ../<repo>-<topic> -b <topic>`).
@@ -132,9 +133,18 @@ Before saying "done":
      wrong, flaky, or a real bug the plan can't fix,
    - `found` items go to the user, who decides: new task, or out of scope,
    - `cannot-run`: tell the user with the quoted error. Never skip it silently.
-4. Run `/kit:review` on the diff. Findings you fix (critical and high at least) become new tasks in
-   plan.md (Sites, test first, verify), built like the others. Then re-run the checks. A fix that
-   changes behaviour an Acceptance scenario covers: run the tester again before the commit.
+4. Run `/kit:review` on the whole diff, once. Every review finds something, so the rounds are capped.
+   After it, add `Review: full review done <YYYY-MM-DD>` to `## Decisions`, so a resumed session
+   knows the round is used:
+   - critical and high: each becomes a new plan task (Sites, test first that reproduces the
+     finding, verify), built like the others. Then re-run the checks.
+   - medium and low: don't fix now. Add them to plan.md `## Later` and list them in the report;
+     the user decides.
+   - No second full review. Re-run `/kit:review` only when a fix changed 3+ files or touches auth,
+     input handling, secrets or data deletion, and then only on the fix diff (re-run mode in
+     kit:review). That run is final: its findings go to the user, not into another fix round.
+   - A fix that changes behaviour an Acceptance scenario covers: run the tester again before the
+     commit.
 5. Commit per CLAUDE.md rules: stage files by name, single-line conventional message, show the
    staged list and message to the user first. Pushing is the user's call.
 

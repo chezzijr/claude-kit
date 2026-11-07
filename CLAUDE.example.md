@@ -41,9 +41,11 @@ A project CLAUDE.md overrides this file where the two disagree.
 
 ## Before you say "done"
 1. Run the affected tests, build and lint. Show the fresh output.
-2. Run `/kit:review`. Apply its critical and high findings.
+2. Run `/kit:review` once. Apply its critical and high findings; list medium and low
+   for me. No second full review round.
 3. Skip step 2 only for a typo, a rename or a comment-only change.
-   Say that you skipped it.
+   Say that you skipped it. A prose-only change (markdown docs, prompts) gets
+   kit:review's light mode: 1 reviewer, no defender.
 
 ## Session
 - Ask before you save a memory.

@@ -40,6 +40,11 @@ parallel worktrees when 2+ of them are big enough to delegate. Order the rest so
 ## Out of scope
 <things discussed and deliberately left out>
 
+## Later
+<medium and low review findings that build did not fix, one line each with path:line. The user
+decides: new plan, or drop>
+
+
 ## Risks
 <what could go wrong, and how the build notices it>
 
