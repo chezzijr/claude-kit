@@ -19,6 +19,15 @@ Do, in order:
    A run that would take longer: don't run it, say so in `notes:`, the orchestrator runs it.
 4. Do NOT commit, push, or tick plan.md. The orchestrator does that.
 
+`shared-checkout: yes` means other agents edit other files in this checkout right now. Then:
+never run `git stash`, `git checkout`, `git reset`, `git restore` or `git clean`; never run a
+formatter or codegen on the whole repo, only on your sites; run only your task's tests, not the
+full suite; mark your new files with `git add --intent-to-add -- <new-files>`, then count
+`files:` from `git diff -- <your sites>` only. Other files changing under you is expected: don't
+touch them. If your test or build fails because of a file outside your sites (another task's
+half-done edit), don't work around it: report `status: blocked` with `notes: other-file <path:line>
+<error line>`.
+
 Stop early and report `status: blocked` when the code doesn't match the plan (file moved, API
 differs, a site the plan doesn't list must change). Say exactly what you found. Don't improvise
 scope.

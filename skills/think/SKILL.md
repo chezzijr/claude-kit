@@ -79,7 +79,9 @@ relevant question.
 Write `~/.claude/plans/<YYYY-MM-DD>-<topic>/plan.md` from `references/plan-template.md`. Group
 related changes into few tasks: every task costs a test cycle, and a delegated one a fresh agent.
 Never estimate in human time (days, weeks); an agent does a "week" of human work in one session. Put
-every research site into one task's `Sites:` line (or Out of scope with a reason), and the step 1
+every research site into one task's `Sites:` line (or Out of scope with a reason). Give each task a
+`Wave:` by the template's rules, and fill `Parallel tests:` after checking how the tests run (shared
+database, fixed port, build lock). Put the step 1
 answers into `## Decisions`, and the agreed scenarios into `## Acceptance` (or `none (<reason>)`). Then check it against the template's self-check list and fix what fails before showing it.
 
 Never `git add` or commit plan files. They live outside the repo by design.

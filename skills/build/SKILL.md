@@ -25,9 +25,9 @@ one. No approved plan at all: stop and offer `kit:think` instead.
 ## Resume (in a new session, after a crash, or after auto-compact)
 
 plan.md is the checkpoint, not the conversation. Re-read plan.md and research.md, then:
-1. The first unticked task is where you are. Ticked tasks are done; don't redo them.
-2. `git status --short` and `git diff HEAD --stat`: changes in that task's files mean it was half
-   done. Run its verify command. Passes → tick it. Fails → finish it from the current state.
+1. The first wave with an unticked task is where you are. Ticked tasks are done; don't redo them.
+2. `git status --short` and `git diff HEAD --stat`: changes in an unticked task's files mean it was
+   half done. Run its verify command. Passes → tick it. Fails → finish it from the current state.
 3. Leftover worktrees (`git worktree list`): merge any `done` work as in step 3, remove the rest.
 
 Replace plan.md's `## Status` section after every task, never append (3 to 6 lines: done, next,
@@ -39,7 +39,7 @@ update `## Status`, then tell the user the size and ask: continue here, or start
 say "resume <plan path>". Never stop mid-task. Don't suggest `/compact` or `/clear`: the summary
 loses detail; plan.md doesn't.
 
-## 1. Each task, in order (inline mode; delegated mode in step 3)
+## 1. Each task (inline mode; delegated mode and waves in step 3)
 
 1. Write the test from "Test first". Run it. Confirm it fails for the expected reason. A test that
    passes before the change tests nothing: fix the test.
@@ -48,7 +48,8 @@ loses detail; plan.md doesn't.
 3. Run the task's verify command and the tests for the touched area. Show the real output. Short
    output: run it here. Long output (big test suites, noisy builds) and a run under ~4 minutes: send
    `kit:verifier` with `cwd:` and `commands:` (each wrapped in `timeout 240`), and show its report.
-4. Tick the task's box in plan.md.
+4. Tick the task's box in plan.md and stage its files by name (see step 3). In a wave of 2+ tasks,
+   do both only after the wave's tests (Waves, step 4).
 
 Commands:
 - Wrap tests and builds in `timeout` (for example `timeout 600 cargo test -p vm`) so a hung run
@@ -91,20 +92,48 @@ test-first: <from plan>
 verify: <from plan>
 constraints: work only in your current directory; smallest diff; touch only these sites; no commit;
   stop as blocked if the plan is wrong
+shared-checkout: <yes when other tasks run in this checkout at the same time, else no>
 ```
 
-Then check the report yourself: read the diff (`git diff HEAD -- <files>`, which also shows staged
-changes), re-run `verify:`. Only then tick the task in plan.md.
-- `status: blocked` → step 2 (talk to the user).
+Then check the report yourself: mark the report's `new-files:` with
+`git add --intent-to-add -- <new-files>` (untracked files don't show in a diff otherwise), read the
+diff (`git diff -- <files> <new-files>`), re-run `verify:`. Only then tick the task in plan.md.
+After a task or wave passes its checks, stage its files by name (`git add -- <files>`). The index
+is the checkpoint: `git diff` then shows only work not yet checked, never an earlier wave's.
+- `status: blocked` → step 2 (talk to the user). `notes:` names a file outside its sites (another
+  task's half-done edit broke its build): run that task again after the wave, not a step 2 stop.
 - `status: test-passes-before-change` → the test proves nothing or the behaviour already exists.
   Check which; fix the test in plan.md, or tick the task as already done with the evidence.
 
-### Parallel worktrees (independent tasks only)
+### Waves (parallel tasks in this checkout)
 
-Worktrees branch from the last commit, and this build commits only at the end. So:
-- Use worktrees only when 2+ tasks are `(independent)` and each is big enough to delegate.
-- Run those **first**, from the clean tree checked in step 0, before any other task. Then run the
-  rest one at a time in this checkout.
+Each task has a `Wave:`. Run the waves in order; the tasks of one wave run at the same time.
+1. Before the wave, check its tasks' Sites share no file. If two do, run those two one after the
+   other and tell the user the plan's waves were wrong.
+2. `Parallel tests: no` → run the wave's tasks one at a time (wave 1 may use worktrees, below).
+3. Otherwise dispatch the wave's delegated tasks in one message (at most 3 implementers; more
+   wait for the next batch), with `shared-checkout: yes` added to each brief. While they run, do
+   the wave's inline tasks yourself, one at a time. Edit only your own task's Sites.
+4. When every task of the wave has reported, check each one as above (diff of its own files,
+   its `verify:`), then run the touched area's tests once for the whole wave. Then tick them.
+5. One task `blocked`: the others in the wave still finish. Before the wave's tests, take the
+   blocked task's partial edits out of the tree (you, not an implementer): save them with
+   `git diff -- <its sites> > <plan dir>/blocked-<n>.patch`, then `git restore -- <its changed
+   tracked files>` and delete its new files. Settle it (step 2) before the next wave starts.
+
+A plan without `Wave:` lines (older plan): `(independent)` tasks form wave 1, every other task is
+its own wave, in order. No `Parallel tests:` line: treat it as `no`. Tasks added during the build
+(tester fails, review fixes) get waves after the last one, by the template's wave rules.
+
+### Parallel worktrees (wave 1 only, when tests clash)
+
+Worktrees branch from the last commit, and this build commits only at the end, so they can't see
+earlier waves' work. So:
+- Use worktrees only for wave 1, only when `Parallel tests: no` and 2+ of its tasks are big
+  enough to delegate, and only when the clash is inside the repo (build dir, build lock, a database
+  file in the repo). A fixed port or a shared database server clashes across worktrees too: run
+  those tasks one at a time.
+- Run them from the clean tree checked in step 0, before any other task.
 - At most 3 at once, each dispatched with `isolation: "worktree"` in the same message. More than 3:
   next batch after the previous one is merged (they touch different files, so that's safe).
 
