@@ -45,7 +45,8 @@ by duration. Store them on the curve token they replace:
 ```
 
 - Damping is a ratio: 1.0 means no overshoot, lower values bounce. 1.0 is the default.
-  Response is the time in seconds the spring takes to settle.
+  Response is the spring's period in seconds: smaller is faster. At damping 1.0 it settles in
+  about that time; with less damping it overshoots and takes longer.
 - No exporter reads `$extensions.kit.spring`. Copy the two numbers by hand into the platform's
   spring API and name the token they come from in a comment. Map them as a ratio, never as a raw
   damping coefficient. Flutter: `SpringDescription.withDampingRatio(mass: 1, stiffness:
