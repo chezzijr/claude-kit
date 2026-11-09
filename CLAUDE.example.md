@@ -33,7 +33,8 @@ A project CLAUDE.md overrides this file where the two disagree.
 - Comments: match the file's density. Write why, never what. No comments that
   narrate the edit. Keep the comments on code you did not change.
 - Never weaken, skip or delete a test, or edit lint/type config, to make a
-  check pass. If a test looks wrong, stop and tell me.
+  check pass. A config change I asked for, or that an approved plan names, is
+  fine. If a test or config looks wrong, stop and tell me.
 - Do not swallow an error or add a fallback that hides a failure.
 - Run only the tests that the change affects, unless I ask for the full suite.
 - In a repo with several directories, use absolute paths and tell me when
