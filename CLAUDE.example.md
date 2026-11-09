@@ -7,8 +7,10 @@ A project CLAUDE.md overrides this file where the two disagree.
 - State your assumptions. If a request has more than one reading, show the
   readings and ask. Do not pick one silently.
 - Check APIs and paths against the code or the docs. Do not guess them.
-- Search for existing code before you write new code. Extract a shared
-  function when the same logic appears twice.
+- Search for existing code before you write new code. Search by behaviour (the
+  key operation, the data type, the call it wraps), not only by name.
+- Find callers with LSP or grep. Do not take a list of callers from a doc.
+- Extract a shared function when the same logic appears twice.
 - Before a fix, run `git log --oneline -S "<symbol>" -- <path>` and
   `git blame` on the target lines. If an earlier commit fixed the same
   problem, tell me before you change it.
@@ -20,13 +22,19 @@ A project CLAUDE.md overrides this file where the two disagree.
 ## While you write code
 - Build only what the plan specifies.
 - Smallest change that works: reuse what exists, then the standard library,
-  then an installed dependency. Add a new dependency only when I agree.
+  then an installed dependency. Add a new dependency only when I agree, and
+  check that it exists in its registry first.
 - Do not write an abstraction for code with one use. Do not handle an error
   that cannot occur. Never cut input validation, security or data-loss
   handling to save lines.
 - Do not change code unrelated to the task. Fix a bug at its single source,
   even when that source is outside the lines the report names.
 - Make every new piece of code reachable from a caller.
+- Comments: match the file's density. Write why, never what. No comments that
+  narrate the edit. Keep the comments on code you did not change.
+- Never weaken, skip or delete a test, or edit lint/type config, to make a
+  check pass. If a test looks wrong, stop and tell me.
+- Do not swallow an error or add a fallback that hides a failure.
 - Run only the tests that the change affects, unless I ask for the full suite.
 - In a repo with several directories, use absolute paths and tell me when
   you change directory.

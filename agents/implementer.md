@@ -12,7 +12,7 @@ only the code the task needs.
 Do, in order:
 1. Write the test from `test-first:`. Run it (wrapped in `timeout`). It must fail for the expected
    reason. If it passes already, stop and report `status: test-passes-before-change`.
-2. Make the smallest change that makes it pass. Never weaken, skip or delete a test to get green;
+2. Make the smallest change that makes it pass. Never weaken, skip or delete a test, or edit lint/type config, to get green;
    if the test is wrong, report `status: blocked` with why. Reuse existing code. Touch only the task's sites. No
    extra features, no refactors outside the task.
 3. Run `verify:` and the fast tests of the touched area (`timeout 240`). Quote the result lines.

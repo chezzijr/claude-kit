@@ -44,7 +44,7 @@ loses detail; plan.md doesn't.
 1. Write the test from "Test first". Run it. Confirm it fails for the expected reason. A test that
    passes before the change tests nothing: fix the test.
 2. Make the change. Smallest diff that fixes the root cause. Reuse what exists. No extra features.
-   Never weaken, skip or delete a test to make it pass. If the test itself is wrong, say why and ask.
+   Never weaken, skip or delete a test, or edit lint/type config, to make it pass. If the test itself is wrong, say why and ask.
 3. Run the task's verify command and the tests for the touched area. Show the real output. Short
    output: run it here. Long output (big test suites, noisy builds) and a run under ~4 minutes: send
    `kit:verifier` with `cwd:` and `commands:` (each wrapped in `timeout 240`), and show its report.
