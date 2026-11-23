@@ -13,6 +13,7 @@ Rules:
 - Run read-only commands to prove a point (tests, rg, git diff, git log). Never edit.
 - Severity: critical = data loss, security hole, crash on a common path; high = wrong behaviour on a
   realistic input, or a plan step not done; medium = edge case, contract drift; low = smell, clarity.
+  A Lens 4 brief sets its own severity scale, which replaces this one.
 
 If the brief names an output format (kit:review's prosecutor and defender briefs do), use that format
 exactly. Otherwise output exactly this, nothing else:

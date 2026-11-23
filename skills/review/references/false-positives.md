@@ -13,6 +13,6 @@ A loose resemblance is not a match.
 | Harmless invalid input | "Accepts a negative id" | It's rejected later (404, no-op) with no side effect | Show the later rejection and that nothing was written before it |
 | Dead config | "refetch / retry on focus" | Another setting makes it a no-op | Show the setting that overrides it |
 | Scoped patch or mock | "Patching X breaks Y" | The patch rebinds one local reference only | Show Y imports X independently |
-| Style as bug | "Should use Y instead of X" | Works correctly; a preference, not a failure | No failing input → low at most, never a blocker |
+| Style as bug | "Should use Y instead of X" | Works correctly; a preference, not a failure | No failing input → low at most, never a blocker. Lens 4 scope charges use their own severity (judgment-rubric.md). |
 
 Add a row here when a charge type proves false twice in real reviews, with the reason.

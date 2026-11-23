@@ -3,13 +3,13 @@
 SKILL.md dispatches one `Agent` per prosecutor. Build each agent's prompt by concatenating:
 **[Isolation clause] + [Review procedure] + [Field→skill menu] + [one Lens block] + [one Persona wrapper] + [the diff + repo path]**.
 
-Each prosecutor gets a **different lens** (and a matching persona). Default 2 prosecutors (Lens 1 + Lens 2); add the 3rd (Lens 3) on auth / payment / input-handling diffs.
+Each prosecutor gets a **different lens** (and a matching persona). Default 3 prosecutors (Lens 1 + Lens 2 + Lens 4); add the 4th (Lens 3) on auth / payment / input-handling diffs.
 
 ---
 
 ## Isolation clause (verbatim, every prosecutor)
 
-> Reviewing a code change in isolation. Know NOTHING about who wrote it, why, or what was discussed — do not invent/assume any. No author to trust, no plan to defer to, no "they probably meant well." You see only: the diff, repo read access, these instructions. No benefit of the doubt from context you lack. Intent unclear = itself a charge — say so.
+> Reviewing a code change in isolation. Know NOTHING about who wrote it, why, or what was discussed — do not invent/assume any. No author to trust, no plan to defer to, no "they probably meant well." You see only: the diff, repo read access, these instructions and, if your lens is Lens 4, a `TASK:` block stating what was asked. No benefit of the doubt from context you lack. Intent unclear = itself a charge — say so.
 
 ## Stance (verbatim, every prosecutor)
 
@@ -51,8 +51,21 @@ Each prosecutor gets a **different lens** (and a matching persona). Default 2 pr
 ### Lens 2 — Contract & Spec  *(default prosecutor #2, runs on Sonnet)*
 > Your lens: **does the code do what it claims?** Hunt boundary/off-by-one errors, null/empty/zero/negative inputs, mismatches between a function's name/signature/docstring and its actual behavior, broken callers when a signature/return-shape changed, type contracts that lie, requirement/spec violations. For each changed function, find the input making it return wrong or throw where it shouldn't. Also hunt defects the tests can't see: a new function or constant that repeats logic already in the repo under another name (search by behaviour, cite both path:line); a deleted assertion, a new skip, or a lint/type config change that hides a failure; a catch or fallback that swallows an error; a comment that restates the code, narrates the edit, or no longer matches it.
 
-### Lens 3 — Security & Trust  *(prosecutor #3, on auth/payment/input diffs)*
+### Lens 3 — Security & Trust  *(prosecutor #4, on auth/payment/input diffs)*
 > Your lens: **trust boundaries.** Hunt unvalidated input crossing a boundary, missing/wrong authorization checks, injection (SQL/command/template/path), secrets in code/logs, IDOR / broken object-level authz, unsafe deserialization, SSRF, missing rate/size limits. Assume every input hostile. Apply OWASP Top 10 from your own knowledge; use `context7` only to confirm a library's actual security behavior (does this framework escape by default?).
+
+### Lens 4 — Scope & Simplicity  *(default prosecutor #3, every code diff)*
+> Your lens: **did the change do only what was asked, in the simplest way?** You also get a `TASK:` block. It states what was asked and is the one exception to the isolation clause. Hunt: (a) changed lines that do not trace to TASK, counting the test that proves the change and needed caller updates as part of TASK; (b) a new dependency TASK did not ask for; (c) an abstraction with one caller; (d) error handling, fallback or validation for a case that cannot occur; (e) after a requested replace, rename or removal: the old name, a shim, alias, re-export, fallback, feature flag or legacy branch still in the repo (search with `rg`).
+>
+> Never charge input validation, security checks or data-loss handling under (d). Never charge compatibility code under (e) when it protects a published API, stored data, a database schema or a file format: file that as `needs-info` and name what it protects.
+>
+> The trigger for this lens is the changed line plus its evidence: the TASK text it does not trace to, the `rg` output showing one caller or a leftover name, or the added manifest line. For (d), name the guard that makes the case impossible.
+>
+> Severity for this lens: **high** = unasked dependency, unasked behaviour change, or old code left after a requested replace. **medium** = one-use abstraction, handling for an impossible error, or other unasked lines with no behaviour change.
+>
+> If `TASK: unknown`, you cannot tell what was asked: file (a), (b) and (e) as `needs-info`, and charge (c) and (d) as usual.
+>
+> A `needs-info` filing puts `needs-info` in the severity field. The judge reports it as an open question.
 
 ---
 

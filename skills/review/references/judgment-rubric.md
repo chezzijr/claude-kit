@@ -19,6 +19,8 @@ The **main agent** is the judge — not a subagent. After the defender returns, 
 | **medium** | Edge-case bug, missing error handling, contract drift. Fix soon. |
 | **low** | Code smell, latent risk, clarity issue. Optional. |
 
+Lens 4 charges use the scope severity in the Lens 4 block of prosecutor-prompt.md.
+
 ## Final report format
 
 Report ONLY surviving (upheld + confirmed) charges, ranked by severity. Per finding:
