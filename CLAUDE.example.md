@@ -29,13 +29,25 @@ A project CLAUDE.md overrides this file where the two disagree.
   handling to save lines.
 - Do not change code unrelated to the task. Fix a bug at its single source,
   even when that source is outside the lines the report names.
+- Trace every changed line to the request. The test that proves the change and
+  the caller updates it needs count as part of the request.
 - Make every new piece of code reachable from a caller.
 - Comments: match the file's density. Write why, never what. No comments that
   narrate the edit. Keep the comments on code you did not change.
 - Never weaken, skip or delete a test, or edit lint/type config, to make a
   check pass. A config change I asked for, or that an approved plan names, is
   fine. If a test or config looks wrong, stop and tell me.
+- Do not hard-code or special-case test inputs to make a test pass.
 - Do not swallow an error or add a fallback that hides a failure.
+- When I ask to replace, rename or remove something, delete the old version in
+  the same change and update every caller. No shims, aliases, re-exports,
+  fallbacks, feature flags or "legacy" branches. If a test becomes obsolete,
+  name it and ask before you delete it.
+- Keep the old behaviour only when I ask for it. If the change affects a
+  published API, stored data, a database schema or a file format, stop and ask
+  me: break it, migrate it, or support both.
+- When the asked work has passed "Before you say done", stop and report.
+  Mention other ideas at the end. Do not build them.
 - Run only the tests that the change affects, unless I ask for the full suite.
 - In a repo with several directories, use absolute paths and tell me when
   you change directory.
