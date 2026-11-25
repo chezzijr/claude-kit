@@ -16,12 +16,12 @@ Tokens: `design/tokens.json` (source of truth). This file says how to use them.
 - Alignment: <left-aligned text, where actions sit (bottom-right of dialogs, etc.)>
 
 ## Typography
-| Role | Size token | Weight | Use |
-|---|---|---|---|
-| Title | font.size.xl | bold | one per screen |
-| Heading | font.size.lg | bold | section titles |
-| Body | font.size.md | regular | default text |
-| Caption | font.size.sm | regular | hints, metadata (colour `muted`) |
+| Role | Family token | Size token | Weight | Use |
+|---|---|---|---|---|
+| Title | font.family.heading | font.size.xl | bold | one per screen |
+| Heading | font.family.heading | font.size.lg | bold | section titles |
+| Body | font.family.body | font.size.md | regular | default text |
+| Caption | font.family.body | font.size.sm | regular | hints, metadata (colour `muted`) |
 
 ## Colour roles
 | Token | Use for | Never use for |

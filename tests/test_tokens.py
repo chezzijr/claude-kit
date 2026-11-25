@@ -245,5 +245,140 @@ class CubicBezier(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout)
 
 
+ACCENTS = ["#b93a0b", "#2f6f4f", "#ffeb3b", "#0b1b3f", "#7c3aed", "#00bcd4"]
+STRATEGIES = ["restrained", "committed", "full", "drenched"]
+SLOTS = {"bg", "surface", "fg", "muted", "border", "accent", "accent-fg", "danger", "ok", "focus"}
+
+
+def hue_gap(a, b):
+    d = abs(a - b) % 360
+    return min(d, 360 - d)
+
+
+class Palette(unittest.TestCase):
+    def test_roundtrip(self):
+        for h in ["#b93a0b", "#ffffff", "#000000", "#2f6f4f"]:
+            self.assertEqual(tokens.oklch_to_hex(*tokens.hex_to_oklch(h)), h)
+
+    def test_passes_contrast(self):
+        for a in ACCENTS:
+            for s in STRATEGIES:
+                rows = tokens.contrast_report(tokens.load_dict(tokens.palette(a, s)))
+                self.assertTrue(rows, (a, s))
+                bad = [r for r in rows if not r["ok"]]
+                self.assertEqual(bad, [], (a, s))
+
+    def test_neutrals_tinted(self):
+        accent_h = tokens.hex_to_oklch("#2f6f4f")[2]
+        t = tokens.load_dict(tokens.palette("#2f6f4f", "restrained"))
+        for field in ("value", "dark"):
+            self.assertLess(hue_gap(tokens.hex_to_oklch(t["color.bg"][field])[2], accent_h), 20, field)
+        drenched = tokens.load_dict(tokens.palette("#2f6f4f", "drenched"))
+        self.assertGreater(tokens.hex_to_oklch(drenched["color.bg"]["value"])[1],
+                           tokens.hex_to_oklch(t["color.bg"]["value"])[1])
+
+    def test_dark_values_are_lighter(self):
+        for a in ACCENTS:
+            t = tokens.load_dict(tokens.palette(a))
+            for name in ("accent", "danger", "ok"):
+                self.assertGreaterEqual(tokens.hex_to_oklch(t[f"color.{name}"]["dark"])[0], 0.69, (a, name))
+
+    def test_cli(self):
+        r = run("palette", "--accent", "#2f6f4f")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(set(json.loads(r.stdout)["color"]), SLOTS)
+        r = run("palette", "--accent", "nothex")
+        self.assertEqual(r.returncode, 2)
+        self.assertEqual(r.stdout, "")
+        self.assertIn("not a hex colour: nothex", r.stderr)
+
+    def test_rgba_rejects_non_hex_characters(self):
+        for bad in ("nothex", "#gggggg", "#12g"):
+            with self.assertRaisesRegex(ValueError, f"not a hex colour: {bad}"):
+                tokens.rgba(bad)
+
+
+class Preview(unittest.TestCase):
+    def setUp(self):
+        self.t = tokens.load(EXAMPLE)
+
+    def test_one_file(self):
+        page = tokens.preview_html([("example", self.t, None)])
+        for name in tokens.colors(self.t):
+            self.assertIn(tokens.ident(name, "css"), page)
+        self.assertIn(self.t["color.accent"]["value"], page)
+        self.assertIn(self.t["color.accent"]["dark"], page)
+        for row in tokens.contrast_report(self.t):
+            self.assertIn(row["pair"], page)
+        self.assertIn("data-theme", page)
+        self.assertIn("<button", page)
+        for banned in ("<script src", "<link", "@import", "http"):
+            self.assertNotIn(banned, page)
+
+    def test_two_files_two_columns(self):
+        page = tokens.preview_html([("a", self.t, None), ("b", tokens.load_dict(TINY), None)])
+        self.assertEqual(page.count('<section class="cand '), 2)
+        self.assertIn(".cand-1 {", page)
+        self.assertIn(".cand-2 {", page)
+
+    def test_escapes_text(self):
+        page = tokens.preview_html([("x", self.t, "<script>alert(1)</script>")])
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", page)
+        self.assertNotIn("<script>alert(1)", page)
+
+    def test_rejects_markup_in_css(self):
+        bad = json.loads(EXAMPLE.read_text())
+        bad["font"]["family"]["body"]["$value"] = ["x</style><script>alert(1)</script>"]
+        with self.assertRaises(ValueError):
+            tokens.preview_html([("x", tokens.load_dict(bad), None)])
+
+    def test_rejects_text_that_escapes_css(self):
+        cases = {
+            "attribute": ("color", 'x" onfocus="alert(1)', {"$type": "color", "$value": "#123456"}),
+            "var": ("space", "y);background:url(//h/b", {"$type": "dimension", "$value": "4px"}),
+            "colour": ("color", "extra", {"$type": "color", "$value": "url(//h/x)"}),
+            "rule": ("radius", "z", {"$type": "dimension", "$value": "0; } body { color: red"}),
+        }
+        for why, (group, key, tok) in cases.items():
+            bad = json.loads(EXAMPLE.read_text())
+            bad[group][key] = tok
+            with self.assertRaises(ValueError, msg=why):
+                tokens.preview_html([("x", tokens.load_dict(bad), None)])
+
+    def test_rejects_non_hex_in_colour_slots(self):
+        def collide(b):
+            b["color-bg"] = {"$type": "dimension", "$value": "url(//h/x.png)"}
+
+        def retype(b):
+            b["color"]["border"] = {"$type": "dimension", "$value": 'image-set("//h/y.png" 1x)'}
+
+        def alias(b):
+            b["zz"] = {"$value": "url(//h/z)"}
+            b["color"]["border"] = {"$value": "{zz}"}
+
+        def colour_object(b):
+            b["color"]["bg"]["$value"] = {"colorSpace": "srgb", "components": [1, 1, 1]}
+
+        for case in (collide, retype, alias, colour_object):
+            bad = json.loads(EXAMPLE.read_text())
+            case(bad)
+            with self.assertRaises(ValueError, msg=case.__name__):
+                tokens.preview_html([("x", tokens.load_dict(bad), None)])
+
+    def test_cli(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "p.html"
+            r = run("preview", str(EXAMPLE), "-o", str(out))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn(f"wrote {out}", r.stdout)
+            self.assertIn('<section class="cand ', out.read_text())
+        r = run("preview", "missing.json")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("no such file: missing.json", r.stderr)
+        r = run("preview", *[str(EXAMPLE)] * 4)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("1 to 3", r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

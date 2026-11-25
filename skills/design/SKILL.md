@@ -13,7 +13,9 @@ An agent has no taste of its own, so it must follow a written system. Two layers
 | Tokens: colour, type, spacing, radius, motion, breakpoints | `design/tokens.json` | `tokens.py check` (raw values fail) and `tokens.py contrast` |
 | Design system: layout, components, states, UX rules | `design/design.md` | `references/checklist.md` before calling UI done |
 
-Script: `python3 -I ${CLAUDE_SKILL_DIR}/scripts/tokens.py` (standard library only).
+Script: `python3 -I ${CLAUDE_SKILL_DIR}/scripts/tokens.py` (standard library only): `export`,
+`contrast`, `check`, `palette` (colour slots from one accent) and `preview` (1 to 3 token files on
+one page).
 
 ## Project already has design/tokens.json
 
@@ -36,10 +38,17 @@ Never invent a one-off colour or size in UI code.
    - Signature: the one element people will remember. Spend the boldness there, nowhere else.
    - Mirror test: would a similar product get this exact result? If yes, change the preset mix,
      the signature or the accent, and test again.
-   Show these Picks (presets, thesis, signature, mirror test answer) to the user. Wait for an ok
-   before writing tokens.
+   Show these Picks (presets, thesis, signature, mirror test answer) to the user. Then write 2 or
+   3 candidate token files in the session scratch directory, one per preset mix or accent, with
+   colours from `tokens.py palette`. Run
+   `tokens.py preview <a.json> <b.json> -o <scratch>/pick.html`, open the page, and let the user
+   pick by sight. Wait for an ok before writing tokens. The pick is the start of step 3.
+   Candidate files never go in the repo.
 3. **Tokens.** Write `design/tokens.json` in the DTCG format, shaped like
-   `references/tokens.example.json`:
+   `references/tokens.example.json`. Follow `references/palette-and-type.md` for colours and fonts:
+   - colours start from `tokens.py palette --accent <hex> --strategy <brief's colour strategy>`,
+   - font families `font.family.heading`, `font.family.body` and `font.family.mono`, the heading
+     face chosen with a reason,
    - semantic colour names: `bg surface fg muted border accent accent-fg danger ok focus` (add
      more if needed, never name by hue like `orange-500` in UI code),
    - light value in `$value`, dark in `$extensions.mode.dark`,
@@ -54,8 +63,9 @@ Never invent a one-off colour or size in UI code.
    this project's components.
 6. **Export** for each platform (table below) into the project's usual place. Generated files say
    "do not edit": change tokens.json and re-export instead.
-7. **Show it.** Build a small preview: every component in every state, in light and dark (for web
-   use `kit:visualize`'s HTML shell). Ask the user for changes before building real screens.
+7. **Show it.** Run `tokens.py preview design/tokens.json -o <scratch>/preview.html`, then add the
+   project's own components to that page, every component in every state, in light and dark. Ask
+   the user for changes before building real screens.
 
 ## Platforms
 
