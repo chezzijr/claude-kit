@@ -498,7 +498,7 @@ def _need(fg, bg):
 
 def _fit(name, L, C, h, step, passes):
     # Walk lightness one step at a time until the colour passes its contrast pairs.
-    while 0 < L < 1:
+    while 0 <= L <= 1:
         hx = oklch_to_hex(L, C, h)
         if passes(hx):
             return hx

@@ -277,6 +277,12 @@ class Palette(unittest.TestCase):
         self.assertGreater(tokens.hex_to_oklch(drenched["color.bg"]["value"])[1],
                            tokens.hex_to_oklch(t["color.bg"]["value"])[1])
 
+    def test_lightness_extremes(self):
+        # L is exactly 0 for black; the start value itself must be tried
+        for a in ("#000000", "#000", "#ffffff"):
+            rows = tokens.contrast_report(tokens.load_dict(tokens.palette(a)))
+            self.assertTrue(rows and all(r["ok"] for r in rows), a)
+
     def test_dark_values_are_lighter(self):
         for a in ACCENTS:
             t = tokens.load_dict(tokens.palette(a))
