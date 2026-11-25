@@ -34,16 +34,21 @@ terracotta is the same mistake. Go back to the thesis instead.
 | 19 | Hover lift or bounce on every item | motion follows `motion.md` |
 | 20 | Made-up numbers, quotes or praise | every figure and quote is real or marked as a placeholder |
 | 21 | Buzzword copy ("seamless", "next-level", "unlock") | copy says what the product does |
+| 22 | Everything centred: headings, body text and actions | paragraphs and lists are start-aligned; only short lines (titles, a hero line, empty states) are centred |
+| 23 | Coloured status dots as decoration | a dot shows a real state that can change, next to a text label |
 
 ## Web only
 
 | # | Ban | Check |
 |---|---|---|
-| 22 | Small label above every heading (eyebrow) | eyebrows only where the system lists them |
-| 23 | 01 / 02 / 03 markers on things that are not steps | numbers mark a real order |
-| 24 | Hero, three feature cards, CTA, footer as the whole page | the page layout follows the content |
-| 25 | A row of identical icon + title + text cards | items differ in size or form when their weight differs |
-| 26 | One giant metric as the hero | a big number appears only if it is the product's point |
-| 27 | Meta strings joined by middle dots; arrows glued to every link | meta uses layout or labels |
-| 28 | Placeholder gradient blobs or hand-drawn SVG as imagery | images are real, or the slot is marked empty |
-| 29 | Decorative grid or dot backgrounds | backgrounds carry no pattern unless the preset says so |
+| 24 | Small label above every heading (eyebrow) | eyebrows only where the system lists them |
+| 25 | 01 / 02 / 03 markers on things that are not steps | numbers mark a real order |
+| 26 | Hero, three feature cards, CTA, footer as the whole page | the page layout follows the content |
+| 27 | A row of identical icon + title + text cards | items differ in size or form when their weight differs |
+| 28 | One giant metric as the hero | a big number appears only if it is the product's point |
+| 29 | Meta strings joined by middle dots; arrows glued to every link | meta uses layout or labels |
+| 30 | Placeholder gradient blobs or hand-drawn SVG as imagery | images are real, or the slot is marked empty |
+| 31 | Decorative grid or dot backgrounds | backgrounds carry no pattern unless the preset says so |
+| 32 | Bento grid of mixed-size rounded tiles as the feature section | tile sizes come from the content, not from a bento template |
+| 33 | Three pricing tiers with the middle one badged "Most popular" | plans and the highlighted plan come from the real pricing, or the section is marked as a placeholder |
+| 34 | "Trusted by" row of logos | every logo is a real customer or partner; otherwise no row |
