@@ -28,6 +28,34 @@ Set the output style in `~/.claude/settings.json`: `"outputStyle": "kit:plain"`.
 A plugin can't ship a `CLAUDE.md`. The skills expect the rules in `CLAUDE.example.md` (commits,
 "before done", session state). Copy it to `~/.claude/CLAUDE.md`, or merge it into yours.
 
+## OpenCode
+
+`opencode/` is an OpenCode V2 plugin that loads the same skills, agents, hooks and style. It needs
+OpenCode 2.x, `python3` (the hooks) and `bun`.
+
+```bash
+git clone https://github.com/chezzijr/claude-kit ~/claude-kit
+cd ~/claude-kit/opencode && bun install
+```
+
+Add to `~/.config/opencode/opencode.jsonc` (use your clone's absolute path):
+
+```jsonc
+{
+  "plugins": ["/home/you/claude-kit/opencode"],
+  "instructions": ["/home/you/claude-kit/output-styles/plain.md"]
+}
+```
+
+| Claude Code | OpenCode |
+|---|---|
+| `/kit:think` | `@kit:think` (skills take no arguments; the rest of your message is the input) |
+| subagent `kit:explorer` | subagent `kit:explorer`; `model: sonnet` maps to `anthropic/claude-sonnet-5-5` |
+| git-guard, context-watch hooks | the plugin runs the same `hooks/*.py` |
+| output style `kit:plain` | the `instructions` entry above |
+
+OpenCode reads `~/.claude/CLAUDE.md` when `~/.config/opencode/AGENTS.md` does not exist.
+
 ## Workflow
 
 ```
@@ -44,4 +72,5 @@ claude --plugin-dir .                         # try changes without installing
 claude plugin validate .
 bash tests/test_git_guard.sh
 python3 -m unittest discover tests
+cd opencode && bun test && bunx tsc --noEmit  # OpenCode plugin
 ```
