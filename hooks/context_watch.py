@@ -2,6 +2,7 @@
 """Soft context limit. On UserPromptSubmit and PostToolUse, read the main thread's latest token
 count from the transcript; past the limit, tell Claude once per 100k band to checkpoint at the next
 task boundary. Dropping a band below the limit (a compact) re-arms the warning. Never blocks anything. Limit: KIT_CONTEXT_SOFT_LIMIT (default 300000).
+A payload with an int `tokens` skips the transcript (the OpenCode plugin sends the step's count).
 """
 import json
 import os
@@ -36,7 +37,7 @@ def main():
         h = json.load(sys.stdin)
         if h.get("agent_id"):            # subagent tool call: its context isn't ours
             return
-        tokens = context_tokens(h["transcript_path"])
+        tokens = h["tokens"] if isinstance(h.get("tokens"), int) else context_tokens(h["transcript_path"])
     except Exception:
         return                           # never break the session over a status hint
     state = Path(os.environ.get("CLAUDE_PLUGIN_DATA", "/tmp")) / f"context-watch-{h.get('session_id', 'x')}"

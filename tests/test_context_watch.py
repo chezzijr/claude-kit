@@ -50,6 +50,16 @@ class ContextWatch(unittest.TestCase):
     def test_skips_subagent_events(self):
         self.assertIsNone(self.run_hook([turn(500_000)], agent_id="abc"))
 
+    def test_tokens_payload_warns_once(self):
+        def run(tokens):
+            payload = {"session_id": "s3", "tokens": tokens, "hook_event_name": "PostToolUse"}
+            r = subprocess.run([sys.executable, "-I", str(HOOK)], input=json.dumps(payload),
+                               capture_output=True, text=True, env=self.env)
+            return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"] if r.stdout.strip() else None
+        self.assertIn("310k", run(310_000))
+        self.assertIsNone(run(310_000))                            # same band: no repeat
+        self.assertIsNone(run(120_000))
+
     def test_event_name_echoed(self):
         self.tr.write_text(turn(310_000) + "\n")
         payload = {"session_id": "s2", "transcript_path": str(self.tr), "hook_event_name": "UserPromptSubmit"}
