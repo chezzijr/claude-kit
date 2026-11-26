@@ -29,7 +29,7 @@ Identify the **diff / changed lines** as the subject (e.g. `git diff`, a PR, or 
 **Decide prosecutor count:** default **3** (State & Lifecycle + Contract & Spec + Scope & Simplicity). Scale to **4** (add Security & Trust) when the diff touches auth, authz, payments, input handling, secrets, or crypto.
 
 ### Phase 1 — Prosecution (parallel)
-Dispatch one `Agent` with `subagent_type: kit:reviewer` (read-only tools) per prosecutor **in a single message** (parallel). Build each prompt from `references/prosecutor-prompt.md`: concatenate the isolation clause + review procedure + field→skill menu + **one distinct lens** + **one persona wrapper**, then append the diff and repo path.
+Dispatch one `Agent` with `subagent_type: kit:reviewer` (Claude Code) / `subagent` tool with agent `kit:reviewer` (OpenCode) (read-only tools) per prosecutor **in a single message** (parallel). Build each prompt from `references/prosecutor-prompt.md`: concatenate the isolation clause + review procedure + field→skill menu + **one distinct lens** + **one persona wrapper**, then append the diff and repo path.
 
 The Lens 2 prosecutor's `Agent` call passes `model: "sonnet"`: a different model has different blind spots, and the defender filters its charges. The other prosecutors pass no model.
 
@@ -40,7 +40,7 @@ The Lens 2 prosecutor's `Agent` call passes `model: "sonnet"`: a different model
 Collect the charges, and start each Lens 4 charge with `[Lens 4]` so the defender knows which charges use the `TASK:` block. If every prosecutor returns `NO CHARGES`, report that and stop — no defense needed.
 
 ### Phase 2 — Defense (1 agent)
-Dispatch ONE `Agent` with `subagent_type: kit:reviewer` as defender, built from `references/defense-protocol.md`: isolation clause + defender role + refute procedure + evidence standard + field→skill menu, then append **the collected charges + the diff + repo path**, plus the `TASK:` block when a charge comes from Lens 4. The defender returns a verdict per charge: `upheld` / `dismissed (+evidence)` / `needs-info`.
+Dispatch ONE `Agent` with `subagent_type: kit:reviewer` (Claude Code) / `subagent` tool with agent `kit:reviewer` (OpenCode) as defender, built from `references/defense-protocol.md`: isolation clause + defender role + refute procedure + evidence standard + field→skill menu, then append **the collected charges + the diff + repo path**, plus the `TASK:` block when a charge comes from Lens 4. The defender returns a verdict per charge: `upheld` / `dismissed (+evidence)` / `needs-info`.
 
 ### Phase 3 — Judgment (you, the main agent)
 Follow `references/judgment-rubric.md`: drop `dismissed`, spot-check `upheld` at the cited file:line, cross-check survivors against `references/false-positives.md`, rank by severity, and report **only confirmed charges** — each showing Charge / Challenge / Ruling, plus a tally that surfaces how many the defense dismissed.

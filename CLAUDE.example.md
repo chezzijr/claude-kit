@@ -70,7 +70,7 @@ A project CLAUDE.md overrides this file where the two disagree.
 
 ## Session
 - Ask before you save a memory.
-- Use `AskUserQuestion` for 2 to 4 discrete choices. Put the recommended
+- Use `AskUserQuestion` (Claude Code) / `question` (OpenCode) for 2 to 4 discrete choices. Put the recommended
   choice first and label it `(Recommended)`.
 - Keep state in files, not in the chat: plan.md (tasks + Status) or a handoff
   note in `~/.claude/plans/`. Never suggest `/compact` or `/clear`.

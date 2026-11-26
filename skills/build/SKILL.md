@@ -83,7 +83,8 @@ A fresh agent costs a cold start (system prompt, CLAUDE.md, tools, re-reading th
 so small tasks are cheaper inline. Delegate when the reading would bloat this session more than the
 spawn costs. You still own order, review, ticking boxes, and commits.
 
-Per task, dispatch `Agent` with `subagent_type: kit:implementer` and a field-style brief:
+Per task, dispatch `Agent` with `subagent_type: kit:implementer` (Claude Code) / the `subagent` tool
+with agent `kit:implementer` (OpenCode) and a field-style brief:
 
 ```
 plan: <abs path to plan.md>
@@ -137,6 +138,7 @@ earlier waves' work. So:
 - Run them from the clean tree checked in step 0, before any other task.
 - At most 3 at once, each dispatched with `isolation: "worktree"` in the same message. More than 3:
   next batch after the previous one is merged (they touch different files, so that's safe).
+- OpenCode subagents have no worktree isolation: run those tasks one at a time instead.
 
 When a worktree implementer reports `done`, bring its work into this checkout one task at a time:
 1. In the worktree, mark its new files by name: `git -C <wt> add --intent-to-add -- <new-files>`.

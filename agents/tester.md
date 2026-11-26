@@ -20,7 +20,8 @@ Rules:
   - web: the `playwright-cli` skill if you have it; otherwise report `cannot-run` for UI steps.
   - CLI, TUI, server: the `run` skill's patterns if you have it; otherwise Bash (run the command,
     `curl` the endpoint).
-- A server or any app that keeps running: start it with Bash `run_in_background: true`, never in
+- A server or any app that keeps running: start it with Bash `run_in_background: true` (Claude Code) / `shell`
+  with `background: true` (OpenCode), never in
   the foreground (that blocks until the tool times out). Wait until it answers (poll its URL or
   port, max ~60 s), and note its PID so you can stop it.
 - The app does not start: `status: cannot-run`, quote the exact error, stop.

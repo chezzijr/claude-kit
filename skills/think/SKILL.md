@@ -23,7 +23,7 @@ Input: `$ARGUMENTS` (may be empty: then ask for the idea in one or two sentences
 
 ## 1. Question the user (one topic at a time)
 
-- Ask with `AskUserQuestion` whenever the answer has 2 to 4 likely options (most questions do):
+- Ask with `AskUserQuestion` (Claude Code) / `question` (OpenCode) whenever the answer has 2 to 4 likely options (most questions do):
   recommended option first, labelled `(Recommended)`, each option's description says the trade-off.
   The user can always pick "Other" and type. Up to 4 independent questions per call.
 - Plain-text questions only for open answers ("describe the feature"). Still give your best guess.
