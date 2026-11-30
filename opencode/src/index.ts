@@ -6,7 +6,18 @@ import { fileURLToPath } from "node:url"
 // The plugin reads the Claude Code kit files in place, so skills/ and agents/ stay one source.
 const repo = fileURLToPath(new URL("../..", import.meta.url)).replace(/\/$/, "")
 
-const MODELS: Record<string, string> = { sonnet: "claude-sonnet-5-5", haiku: "claude-haiku-5-5" }
+// Claude Code resolves the agents' `model: sonnet/haiku` frontmatter itself; OpenCode maps kit
+// roles onto Go-meter models instead. Planning is the kit:think skill in the main session, so no
+// role maps a planner: implementer takes the strong tier, the explorer scout and the verifier stay
+// cheap, and the reviewer deliberately has no entry so it inherits the session model and reviews
+// with a different family than the implementer wrote with.
+const GO_MODELS: Record<string, string> = {
+  explorer: "deepseek-v4.1-flash",
+  research: "kimi-k3.1-pro",
+  implementer: "kimi-k3.1-pro",
+  tester: "kimi-k3.1-pro",
+  verifier: "claude-haiku-5-5",
+}
 
 // Kit frontmatter is flat `key: value` lines, so no YAML parser is needed.
 export function readFrontmatter(text: string): { data: Record<string, string>; body: string } {
@@ -47,7 +58,7 @@ export function loadAgents(): AgentDef[] {
   return names("agents", file).filter((n) => n.endsWith(".md")).map((n) => {
     const { data, body } = readFrontmatter(readFileSync(file(n), "utf8"))
     const name = data.name ?? n.slice(0, -3)
-    const modelID = MODELS[data.model ?? ""]
+    const modelID = GO_MODELS[name] ?? ""
     const blocked = (data.disallowedTools ?? "").split(",").map((t) => t.trim())
     return {
       id: `kit:${name}`,
@@ -55,7 +66,7 @@ export function loadAgents(): AgentDef[] {
       description: data.description,
       mode: "subagent",
       system: body,
-      model: modelID ? { providerID: "anthropic", id: modelID, ...(data.effort ? { variant: data.effort } : {}) } : undefined,
+      model: modelID ? { providerID: "opencode-go", id: modelID, ...(data.effort ? { variant: data.effort } : {}) } : undefined,
       permissions: blocked.includes("Edit") || blocked.includes("Write")
         ? [{ action: "edit", resource: "*", effect: "deny" }]
         : [],

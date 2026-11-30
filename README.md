@@ -50,7 +50,7 @@ Add to `~/.config/opencode/opencode.jsonc` (use your clone's absolute path):
 | Claude Code | OpenCode |
 |---|---|
 | `/kit:think` | `@kit:think` (skills take no arguments; the rest of your message is the input) |
-| subagent `kit:explorer` | subagent `kit:explorer`; `model: sonnet` maps to `anthropic/claude-sonnet-5-5` |
+| subagent `kit:explorer` | subagent `kit:explorer`; roles map to Go-meter models: explorer→`deepseek-v4.1-flash`, research/implementer/tester→`kimi-k3.1-pro`, verifier→`claude-haiku-5-5`; the reviewer inherits the session model |
 | git-guard, context-watch hooks | the plugin runs the same `hooks/*.py` |
 | output style `kit:plain` | the `instructions` entry above |
 
