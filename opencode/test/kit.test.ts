@@ -124,6 +124,7 @@ describe("context-watch", () => {
     expect(notes).toHaveLength(1)
     expect(notes[0].sessionID).toBe("w1")
     expect(notes[0].text).toContain("310k")
+    expect(notes[0].text).toContain("~/.config/opencode/plans")
     expect(notes[0].resume).toBe(false)
     await contextStep(ctx, step("w1", 330_000))
     expect(notes).toHaveLength(1)
@@ -155,7 +156,9 @@ describe("skills and agents", () => {
       expect(s.content.startsWith("---")).toBe(false)
       expect(s.content).not.toContain("$ARGUMENTS")
       expect(s.content).not.toContain("${CLAUDE_SKILL_DIR}")
+      expect(s.content).not.toContain("~/.claude/plans")
     }
+    expect(skills.find((s) => s.id === "kit:think").content).toContain("~/.config/opencode/plans")
     const design = skills.find((s) => s.id === "kit:design")
     expect(design.content).toContain(`${repo}/skills/design/scripts/tokens.py`)
   })

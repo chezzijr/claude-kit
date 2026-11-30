@@ -29,11 +29,13 @@ export function loadSkills(): Skill.Info[] {
   const file = (n: string) => `${repo}/skills/${n}/SKILL.md`
   return names("skills", file).map((name) => {
     const { data, body } = readFrontmatter(readFileSync(file(name), "utf8"))
-    // Claude Code substitutes these two in SKILL.md; OpenCode does not, and skills take no arguments.
+    // Claude Code substitutes these in SKILL.md; OpenCode does not, and skills take no arguments.
+    // Plans belong to the OpenCode config dir on this side, not ~/.claude/plans.
     const content = body
       .replaceAll("${CLAUDE_SKILL_DIR}", `${repo}/skills/${name}`)
       .replaceAll("`$ARGUMENTS`", "the user's message")
       .replaceAll("$ARGUMENTS", "the user's message")
+      .replaceAll("~/.claude/plans", "~/.config/opencode/plans")
     return { id: `kit:${name}`, name, description: data.description, path: file(name), content } as unknown as Skill.Info
   })
 }
@@ -62,9 +64,10 @@ export function loadAgents(): AgentDef[] {
 }
 
 // Both hooks stay Python so Claude Code and OpenCode share one implementation of each rule.
-export function runHook(script: string, payload: unknown): Promise<{ code: number; stdout: string; stderr: string }> {
+// `env` lets the OpenCode caller redirect Claude-specific defaults (plans dir) per hook run.
+export function runHook(script: string, payload: unknown, env: Record<string, string> = {}): Promise<{ code: number; stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
-    const p = spawn("python3", ["-I", `${repo}/hooks/${script}`])
+    const p = spawn("python3", ["-I", `${repo}/hooks/${script}`], { env: { ...process.env, ...env } })
     let stdout = ""
     let stderr = ""
     p.stdout.on("data", (d) => (stdout += d))
@@ -93,7 +96,8 @@ export async function contextStep(ctx: Pick<Plugin.Context, "session">, data: St
   const session = await ctx.session.get({ sessionID: data.sessionID })
   if (session.parentID) return // subagent session: its context isn't ours
   const tokens = data.tokens.input + data.tokens.cache.read + data.tokens.cache.write
-  const r = await runHook("context_watch.py", { session_id: data.sessionID, tokens, hook_event_name: "PostToolUse" })
+  // The handoff notice must point OpenCode users at the OpenCode plans dir, not ~/.claude/plans.
+  const r = await runHook("context_watch.py", { session_id: data.sessionID, tokens, hook_event_name: "PostToolUse" }, { KIT_PLANS_DIR: "~/.config/opencode/plans" })
   if (!r.stdout.trim()) return
   const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
   // resume: false queues the notice for the next turn instead of starting one, like Claude's additionalContext.

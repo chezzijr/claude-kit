@@ -54,6 +54,11 @@ Add to `~/.config/opencode/opencode.jsonc` (use your clone's absolute path):
 | git-guard, context-watch hooks | the plugin runs the same `hooks/*.py` |
 | output style `kit:plain` | the `instructions` entry above |
 
+Kit plan files live in `~/.config/opencode/plans/` under OpenCode: the plugin rewrites
+`~/.claude/plans` to it in skill text and the context-watch handoff notice. If you copied
+`CLAUDE.example.md` into `~/.config/opencode/AGENTS.md`, point its plan-path lines at the
+same directory.
+
 The plugin also adds OpenCode Go usage: the prompt footer shows the 5-hour remaining bar, and the
 session sidebar shows all three windows plus every paid Go chat model with used dollars, percent of
 its monthly cap, and dollars left. The Go API only reports one shared meter, so per-model dollars are

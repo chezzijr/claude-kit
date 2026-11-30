@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Soft context limit. On UserPromptSubmit and PostToolUse, read the main thread's latest token
 count from the transcript; past the limit, tell Claude once per 100k band to checkpoint at the next
-task boundary. Dropping a band below the limit (a compact) re-arms the warning. Never blocks anything. Limit: KIT_CONTEXT_SOFT_LIMIT (default 300000).
+task boundary. Dropping a band below the limit (a compact) re-arms the warning. Never blocks anything. Limit: KIT_CONTEXT_SOFT_LIMIT (default 300000). Plans dir: KIT_PLANS_DIR (default ~/.claude/plans).
 A payload with an int `tokens` skips the transcript (the OpenCode plugin sends the step's count).
 """
 import json
@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 LIMIT = int(os.environ.get("KIT_CONTEXT_SOFT_LIMIT", "300000"))
+PLANS = os.environ.get("KIT_PLANS_DIR", "~/.claude/plans")
 BAND = 100_000
 TAIL_BYTES = 4_000_000  # only the end of the transcript matters
 
@@ -59,7 +60,7 @@ def main():
            "Finish the current task, tick it in plan.md, and replace its '## Status' section (done, next, "
            "open issues; decisions go in '## Decisions'). Then tell the user the context size and ask: continue here, or "
            "resume the plan in a new session. Don't suggest /compact or /clear. No plan.md active? Offer "
-           "to write a short handoff note to ~/.claude/plans/ at the next natural break.")
+           f"to write a short handoff note to {PLANS}/ at the next natural break.")
     print(json.dumps({"hookSpecificOutput": {"hookEventName": h.get("hook_event_name", "PostToolUse"),
                                              "additionalContext": msg}}))
 
