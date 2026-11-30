@@ -54,6 +54,16 @@ Add to `~/.config/opencode/opencode.jsonc` (use your clone's absolute path):
 | git-guard, context-watch hooks | the plugin runs the same `hooks/*.py` |
 | output style `kit:plain` | the `instructions` entry above |
 
+The plugin also adds OpenCode Go usage: the prompt footer shows the 5-hour remaining bar, and the
+session sidebar shows all three windows plus every paid Go chat model with used dollars, percent of
+its monthly cap, and dollars left. The Go API only reports one shared meter, so per-model dollars are
+an estimate from local token counts at list price; the bars are the authoritative server values.
+It reads the server's usage limits and the public Go model list (cached for an hour).
+Caps default to the Go plan; on Go Plus or Go Teams, pass `options: {"plan": "go-plus"}` (or
+`"go-teams"`) with the object form of the `plugins` entry.
+A TUI part is discovered when the background service starts, so run `opencode service restart` once
+after adding or updating the plugin.
+
 OpenCode reads `~/.claude/CLAUDE.md` when `~/.config/opencode/AGENTS.md` does not exist.
 
 ## Workflow
