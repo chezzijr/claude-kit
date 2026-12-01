@@ -9,14 +9,15 @@ const repo = fileURLToPath(new URL("../..", import.meta.url)).replace(/\/$/, "")
 // Claude Code resolves the agents' `model: sonnet/haiku` frontmatter itself; OpenCode maps kit
 // roles onto Go-meter models instead. The team runs deepseek-v4.1-flash only: it is 9-13x cheaper
 // at list price than glm/kimi and carries the largest usable cap ($100/mo), while scoring at or
-// above them on coding boards. One family writes and reviews, so keep the review rules strict.
-const GO_MODELS: Record<string, string> = {
-  explorer: "deepseek-v4.1-flash",
-  research: "deepseek-v4.1-flash",
-  implementer: "deepseek-v4.1-flash",
-  tester: "deepseek-v4.1-flash",
-  verifier: "deepseek-v4.1-flash",
-  reviewer: "deepseek-v4.1-flash",
+// above them on coding boards. Research runs the same model from the personal provider's free
+// copy (zero cost); if its free tier proves rate-limited, point it back at the Go meter.
+const GO_MODELS: Record<string, { providerID: string; id: string }> = {
+  explorer: { providerID: "opencode-go", id: "deepseek-v4.1-flash" },
+  research: { providerID: "opencode", id: "deepseek-v4.1-flash-free" },
+  implementer: { providerID: "opencode-go", id: "deepseek-v4.1-flash" },
+  tester: { providerID: "opencode-go", id: "deepseek-v4.1-flash" },
+  verifier: { providerID: "opencode-go", id: "deepseek-v4.1-flash" },
+  reviewer: { providerID: "opencode-go", id: "deepseek-v4.1-flash" },
 }
 
 // Kit frontmatter is flat `key: value` lines, so no YAML parser is needed.
@@ -58,7 +59,7 @@ export function loadAgents(): AgentDef[] {
   return names("agents", file).filter((n) => n.endsWith(".md")).map((n) => {
     const { data, body } = readFrontmatter(readFileSync(file(n), "utf8"))
     const name = data.name ?? n.slice(0, -3)
-    const modelID = GO_MODELS[name] ?? ""
+    const target = GO_MODELS[name]
     const blocked = (data.disallowedTools ?? "").split(",").map((t) => t.trim())
     return {
       id: `kit:${name}`,
@@ -66,7 +67,7 @@ export function loadAgents(): AgentDef[] {
       description: data.description,
       mode: "subagent",
       system: body,
-      model: modelID ? { providerID: "opencode-go", id: modelID, ...(data.effort ? { variant: data.effort } : {}) } : undefined,
+      model: target ? { providerID: target.providerID, id: target.id, ...(data.effort ? { variant: data.effort } : {}) } : undefined,
       permissions: blocked.includes("Edit") || blocked.includes("Write")
         ? [{ action: "edit", resource: "*", effect: "deny" }]
         : [],

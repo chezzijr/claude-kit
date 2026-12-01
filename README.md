@@ -50,7 +50,7 @@ Add to `~/.config/opencode/opencode.jsonc` (use your clone's absolute path):
 | Claude Code | OpenCode |
 |---|---|
 | `/kit:think` | `@kit:think` (skills take no arguments; the rest of your message is the input) |
-| subagent `kit:explorer` | subagent `kit:explorer`; every kit role maps to `deepseek-v4.1-flash` (9-13x cheaper than glm/kimi, $100/month cap) |
+| subagent `kit:explorer` | subagent `kit:explorer`; every kit role maps to `deepseek-v4.1-flash` (9-13x cheaper than glm/kimi, $100/month cap), research to the free `deepseek-v4.1-flash-free` copy |
 | git-guard, context-watch hooks | the plugin runs the same `hooks/*.py` |
 | output style `kit:plain` | the `instructions` entry above |
 

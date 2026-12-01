@@ -179,7 +179,7 @@ describe("skills and agents", () => {
       else expect(a.permissions.at(-1)).toEqual(denyEdit)
     }
     expect(agents.get("kit:explorer").model).toEqual({ providerID: "opencode-go", id: "deepseek-v4.1-flash", variant: "low" })
-    expect(agents.get("kit:research").model).toEqual({ providerID: "opencode-go", id: "deepseek-v4.1-flash", variant: "high" })
+    expect(agents.get("kit:research").model).toEqual({ providerID: "opencode", id: "deepseek-v4.1-flash-free", variant: "high" })
     expect(agents.get("kit:tester").model).toEqual({ providerID: "opencode-go", id: "deepseek-v4.1-flash", variant: "high" })
     expect(agents.get("kit:verifier").model).toEqual({ providerID: "opencode-go", id: "deepseek-v4.1-flash", variant: "low" })
     expect(agents.get("kit:implementer").model).toEqual({ providerID: "opencode-go", id: "deepseek-v4.1-flash" })
