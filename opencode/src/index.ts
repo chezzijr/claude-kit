@@ -7,16 +7,16 @@ import { fileURLToPath } from "node:url"
 const repo = fileURLToPath(new URL("../..", import.meta.url)).replace(/\/$/, "")
 
 // Claude Code resolves the agents' `model: sonnet/haiku` frontmatter itself; OpenCode maps kit
-// roles onto Go-meter models instead. Planning is the kit:think skill in the main session, so no
-// role maps a planner: implementer takes the strong tier, the explorer scout and the verifier stay
-// cheap, and the reviewer deliberately has no entry so it inherits the session model and reviews
-// with a different family than the implementer wrote with.
+// roles onto Go-meter models instead. The team runs deepseek-v4.1-flash only: it is 9-13x cheaper
+// at list price than glm/kimi and carries the largest usable cap ($100/mo), while scoring at or
+// above them on coding boards. One family writes and reviews, so keep the review rules strict.
 const GO_MODELS: Record<string, string> = {
   explorer: "deepseek-v4.1-flash",
-  research: "kimi-k3.1-pro",
-  implementer: "kimi-k3.1-pro",
-  tester: "kimi-k3.1-pro",
-  verifier: "claude-haiku-5-5",
+  research: "deepseek-v4.1-flash",
+  implementer: "deepseek-v4.1-flash",
+  tester: "deepseek-v4.1-flash",
+  verifier: "deepseek-v4.1-flash",
+  reviewer: "deepseek-v4.1-flash",
 }
 
 // Kit frontmatter is flat `key: value` lines, so no YAML parser is needed.
