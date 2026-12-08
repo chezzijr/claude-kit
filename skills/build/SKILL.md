@@ -35,9 +35,13 @@ open issues). It's what a new session reads instead of this chat. Decisions made
 go in `## Decisions`; the task ticks already record what was done.
 
 When the context-watch hook says context is past the soft limit: finish the current task, tick it,
-update `## Status`, then tell the user the size and ask: continue here, or start a new session and
-say "resume <plan path>". Never stop mid-task. Don't suggest `/compact` or `/clear`: the summary
-loses detail; plan.md doesn't.
+update `## Status`, then tell the user the size and ask: continue here, or start a new session that
+resumes this plan. Never stop mid-task. If they pick a new session, start it yourself: OpenCode,
+call `kit_handoff` with the plan path (the new chat opens focused); Claude Code, run `claude --bg
+--settings '{"worktree":{"bgIsolation":"none"}}' --name "resume: <plan>" "Resume <plan path>"` with
+the real path in place of the placeholders, and give the user the `claude attach <id>` line. Claude Code lists it in `claude agents` too, where
+`Space` replies and `Enter` attaches. Don't suggest `/compact` or `/clear`: the summary loses detail;
+plan.md doesn't.
 
 ## 1. Each task (inline mode; delegated mode and waves in step 3)
 

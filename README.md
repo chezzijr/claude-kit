@@ -13,7 +13,8 @@ agent-to-agent work, and a guard against unsafe git commands.
 | Skill | `/kit:design` | Theme brief to design tokens + design system; palette helper builds contrast-safe colours from one accent, preview page compares token files side by side; exports for web, Tauri, Unity, Godot, Flutter, Qt, TUI |
 | Output style | `kit:plain` | Answer first, example or table, no filler |
 | Agents | `kit:explorer`, `kit:research`, `kit:reviewer`, `kit:verifier`, `kit:tester`, `kit:implementer` | Search our code (Sonnet), research docs, prior art and known errors outside the repo, review a diff, run checks and return only failures (Haiku), test the app as a user against the plan's Acceptance, implement one big task; fixed terse reports |
-| Hook | context-watch | Past 300k tokens (`KIT_CONTEXT_SOFT_LIMIT`), tells Claude once per 100k to finish the task, tick plan.md, updates the plan's Status, then asks: continue here or resume in a new session |
+| Hook | context-watch | Past 300k tokens (`KIT_CONTEXT_SOFT_LIMIT`), tells Claude once per 100k to finish the task, tick plan.md, updates the plan's Status, then asks: continue here or resume in a new session. Picking new starts it: OpenCode `kit_handoff` focuses a fresh chat, Claude Code runs `claude --bg` |
+| Tool | `kit_handoff` (OpenCode) | Creates a fresh session seeded with "resume plan.md", tags it, and the TUI focuses it |
 | Hook | git-guard | Blocks `git add -A/./-u/*`, `commit -a/--no-verify/-n/--amend`, `push` (needs `python3`) |
 
 ## Install
@@ -52,7 +53,14 @@ Add to `~/.config/opencode/opencode.jsonc` (use your clone's absolute path):
 | `/kit:think` | `@kit:think` (skills take no arguments; the rest of your message is the input) |
 | subagent `kit:explorer` | subagent `kit:explorer`; every kit role maps to `deepseek-v4.1-flash` (9-13x cheaper than glm/kimi, $100/month cap), research to the free `deepseek-v4.1-flash-free` copy |
 | git-guard, context-watch hooks | the plugin runs the same `hooks/*.py` |
+| new session: `claude --bg`; reach it with `claude agents` or `claude attach <id>` | `kit_handoff`; the new chat opens focused |
 | output style `kit:plain` | the `instructions` entry above |
+
+Past the soft limit, choosing a new session starts it. OpenCode's `kit_handoff` sends the resume
+prompt at creation, so the new chat is already working when it opens. Claude Code runs `claude --bg`
+with `worktree.bgIsolation: none` for that session, so it edits the same checkout; `claude agents`
+marks it "Needs input", where `Space` replies and `Enter` attaches, and `claude attach <id>` also
+works.
 
 Kit plan files live in `~/.config/opencode/plans/` under OpenCode: the plugin rewrites
 `~/.claude/plans` to it in skill text and the context-watch handoff notice. If you copied

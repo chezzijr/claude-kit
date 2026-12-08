@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test"
 import { fileURLToPath } from "node:url"
 import plugin, { contextStep, guardShell } from "../src/index"
-import { mkdtempSync } from "node:fs"
+import { handoffPath, handoffPrompt, isHandoffSession } from "../src/handoff"
+import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
+import { basename } from "node:path"
 
 const repo = fileURLToPath(new URL("../..", import.meta.url)).replace(/\/$/, "")
 
@@ -12,7 +14,11 @@ function fakeCtx() {
   const agents = new Map<string, any>()
   const hooks: Record<string, Function> = {}
   const subscriptions: any[] = []
+  const tools: any[] = []
+  const created: any[] = []
+  const prompts: any[] = []
   const ctx: any = {
+    location: { directory: process.cwd() },
     permission: {
       hook: async (name: string, cb: Function) => {
         hooks[`permission.${name}`] = cb
@@ -24,6 +30,17 @@ function fakeCtx() {
         hooks[name] = cb
         return { dispose: async () => {} }
       },
+      transform: async (cb: (e: any) => void) => {
+        cb({ add: (t: any) => tools.push(t) })
+        return { dispose: async () => {} }
+      },
+    },
+    session: {
+      create: async (input: any) => {
+        created.push(input)
+        return { id: "new1", title: input.title }
+      },
+      prompt: async (input: any) => prompts.push(input),
     },
     event: {
       subscribe: (options: any) => {
@@ -50,7 +67,7 @@ function fakeCtx() {
       },
     },
   }
-  return { ctx, skills, agents, hooks, subscriptions }
+  return { ctx, skills, agents, hooks, subscriptions, tools, created, prompts }
 }
 
 function shellEvent(command: string, tool = "shell") {
@@ -184,5 +201,69 @@ describe("skills and agents", () => {
     expect(agents.get("kit:verifier").model).toEqual({ providerID: "opencode-go", id: "deepseek-v4.1-flash", variant: "low" })
     expect(agents.get("kit:implementer").model).toEqual({ providerID: "opencode-go", id: "deepseek-v4.1-flash" })
     expect(agents.get("kit:reviewer").model).toEqual({ providerID: "opencode-go", id: "deepseek-v4.1-flash" })
+  })
+})
+
+describe("handoff", () => {
+  function planFile() {
+    const dir = mkdtempSync(`${tmpdir()}/kit-handoff-`)
+    const plan = `${dir}/plan.md`
+    writeFileSync(plan, "# plan\n")
+    return { plan, topic: basename(dir), dir }
+  }
+
+  test("handoff sessions are marked in metadata", () => {
+    expect(isHandoffSession({ "kit.handoff": "/p/plan.md" })).toBe(true)
+    expect(isHandoffSession({})).toBe(false)
+    expect(isHandoffSession(undefined)).toBe(false)
+  })
+
+  test("plan and note paths get the right first prompt", () => {
+    expect(handoffPrompt("/p/plan.md")).toContain("Resume the plan")
+    expect(handoffPrompt("/p/notes.md")).toContain("handoff note")
+  })
+
+  test("creates a fresh session and starts it on the plan", async () => {
+    const { ctx, tools, created, prompts } = fakeCtx()
+    await plugin.setup(ctx)
+    const tool = tools.find((t) => t.name === "kit_handoff")
+    expect(tool).toBeDefined()
+
+    const { plan, topic } = planFile()
+    const result = await tool.execute({ plan, note: "Keep the API stable." })
+
+    expect(created[0]).toEqual({ title: `kit: ${topic}`, metadata: { "kit.handoff": plan } })
+    expect(prompts[0].sessionID).toBe("new1")
+    expect(prompts[0].delivery).toBe("queue")
+    expect(prompts[0].text).toContain(plan)
+    expect(prompts[0].text).toContain("Keep the API stable.")
+    expect(result.content).toContain(`kit: ${topic}`)
+    expect(result.content).toContain("new1")
+  })
+
+  test("resolves absolute, ~ and relative plan paths", () => {
+    expect(handoffPath("/abs/plan.md", "/work")).toBe("/abs/plan.md")
+    expect(handoffPath("~/notes.md", "/work", "/home/u")).toBe("/home/u/notes.md")
+    expect(handoffPath("plan.md", "/work")).toBe("/work/plan.md")
+  })
+
+  test("resolves a relative plan path against the project", async () => {
+    const { ctx, tools, created } = fakeCtx()
+    const { plan, dir } = planFile()
+    ctx.location = { directory: dir }
+    await plugin.setup(ctx)
+    const tool = tools.find((t) => t.name === "kit_handoff")
+
+    await tool.execute({ plan: "plan.md" })
+    expect(created[0].metadata["kit.handoff"]).toBe(plan)
+  })
+
+  test("refuses a plan that does not exist", async () => {
+    const { ctx, tools, created } = fakeCtx()
+    await plugin.setup(ctx)
+    const tool = tools.find((t) => t.name === "kit_handoff")
+
+    await expect(tool.execute({ plan: "/nope/plan.md" })).rejects.toThrow(/plan not found/)
+    expect(created).toHaveLength(0)
   })
 })

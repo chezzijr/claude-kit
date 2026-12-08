@@ -13,6 +13,8 @@ LIMIT = int(os.environ.get("KIT_CONTEXT_SOFT_LIMIT", "300000"))
 PLANS = os.environ.get("KIT_PLANS_DIR", "~/.claude/plans")
 BAND = 100_000
 TAIL_BYTES = 4_000_000  # only the end of the transcript matters
+BG = ("claude --bg --settings '{\"worktree\":{\"bgIsolation\":\"none\"}}' "
+      "--name \"resume: <plan>\" \"Resume <plan path>\"")
 
 
 def context_tokens(transcript):
@@ -59,8 +61,11 @@ def main():
     msg = (f"Context is at {tokens // 1000}k tokens (soft limit {LIMIT // 1000}k). Don't stop mid-task. "
            "Finish the current task, tick it in plan.md, and replace its '## Status' section (done, next, "
            "open issues; decisions go in '## Decisions'). Then tell the user the context size and ask: continue here, or "
-           "resume the plan in a new session. Don't suggest /compact or /clear. No plan.md active? Offer "
-           f"to write a short handoff note to {PLANS}/ at the next natural break.")
+           "resume the plan in a new session. If they pick a new session, start it: OpenCode, call `kit_handoff` "
+           f"with the plan path; Claude Code, run `{BG}` with the real plan path in place of the placeholders. "
+           "OpenCode focuses the new chat. Claude Code lists it in "
+           "`claude agents` (Space replies, Enter attaches) or `claude attach <id>`. Don't suggest /compact or "
+           f"/clear. No plan.md active? Offer to write a short handoff note to {PLANS}/ at the next natural break.")
     print(json.dumps({"hookSpecificOutput": {"hookEventName": h.get("hook_event_name", "PostToolUse"),
                                              "additionalContext": msg}}))
 

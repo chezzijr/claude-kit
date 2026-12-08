@@ -1,7 +1,9 @@
 import type { Agent, Plugin, Skill } from "@opencode/plugin"
 import { spawn } from "node:child_process"
-import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
+import { basename, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
+import { HANDOFF_KEY, handoffPath, handoffPrompt } from "./handoff"
 
 // The plugin reads the Claude Code kit files in place, so skills/ and agents/ stay one source.
 const repo = fileURLToPath(new URL("../..", import.meta.url)).replace(/\/$/, "")
@@ -132,6 +134,35 @@ const plugin: Plugin.Plugin = {
   id: "kit",
   async setup(ctx) {
     await ctx.tool.hook("execute.before", guardShell)
+    await ctx.tool.transform((editor) =>
+      editor.add({
+        name: "kit_handoff",
+        description:
+          "Start a fresh session that resumes a plan file or handoff note. Use when the user chooses a new session at the context soft limit, or asks to hand off to a new chat.",
+        input: {
+          type: "object",
+          properties: {
+            plan: { type: "string", description: "Absolute path to plan.md or a handoff note to resume." },
+            note: { type: "string", description: "Extra instruction for the new session." },
+          },
+          required: ["plan"],
+          additionalProperties: false,
+        },
+        async execute(input: unknown) {
+          const { plan: raw, note } = input as { plan: string; note?: string }
+          // The skills show paths with ~, and a model may pass a path relative to the project.
+          const plan = handoffPath(raw, ctx.location.directory)
+          if (!existsSync(plan) || !statSync(plan).isFile()) throw new Error(`handoff: plan not found: ${plan}`)
+          // Every plan file is called plan.md; the topic directory is the useful title.
+          const file = basename(plan)
+          const title = `kit: ${file === "plan.md" ? basename(dirname(plan)) : file}`
+          const created = await ctx.session.create({ title, metadata: { [HANDOFF_KEY]: plan } })
+          await ctx.session.prompt({ sessionID: created.id, text: handoffPrompt(plan, note), delivery: "queue" })
+          // The TUI part focuses the new session; a headless run just gets the id back.
+          return { content: `Started ${created.title ?? created.id} (${created.id}). Continue there.` }
+        },
+      }),
+    )
     const stop = new AbortController()
     const steps = ctx.event.subscribe({ types: ["session.step.ended"], signal: stop.signal })
     void (async () => {

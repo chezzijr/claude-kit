@@ -76,4 +76,7 @@ A project CLAUDE.md overrides this file where the two disagree.
   note in `~/.claude/plans/`. Never suggest `/compact` or `/clear`.
 - Past ~300k tokens of context, at the next natural break: update the plan's
   Status, tell me the size, ask whether to continue or resume in a new session.
+  If I pick new, start it and tell me how to reach it: Claude Code `claude --bg`
+  with `worktree.bgIsolation` set to `none`, then `claude attach <id>`; OpenCode
+  calls `kit_handoff` and opens the new chat focused.
 - After a resume or auto-compact, re-read the active plan.md before continuing.
