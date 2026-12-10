@@ -11,11 +11,10 @@ const repo = fileURLToPath(new URL("../..", import.meta.url)).replace(/\/$/, "")
 // Claude Code resolves the agents' `model: sonnet/haiku` frontmatter itself; OpenCode maps kit
 // roles onto Go-meter models instead. The team runs deepseek-v4.1-flash only: it is 9-13x cheaper
 // at list price than glm/kimi and carries the largest usable cap ($100/mo), while scoring at or
-// above them on coding boards. Research runs the same model from the personal provider's free
-// copy (zero cost); if its free tier proves rate-limited, point it back at the Go meter.
+// above them on coding boards. Every role, research included, runs it through the Go meter.
 const GO_MODELS: Record<string, { providerID: string; id: string }> = {
   explorer: { providerID: "opencode-go", id: "deepseek-v4.1-flash" },
-  research: { providerID: "opencode", id: "deepseek-v4.1-flash-free" },
+  research: { providerID: "opencode-go", id: "deepseek-v4.1-flash" },
   implementer: { providerID: "opencode-go", id: "deepseek-v4.1-flash" },
   tester: { providerID: "opencode-go", id: "deepseek-v4.1-flash" },
   verifier: { providerID: "opencode-go", id: "deepseek-v4.1-flash" },
