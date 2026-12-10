@@ -1,6 +1,6 @@
 import { Plugin } from "@opencode/plugin/tui"
 import { createSignal } from "solid-js"
-import { isHandoffSession } from "./handoff"
+import { shouldFocusHandoff } from "./handoff"
 import {
   PLANS,
   bar,
@@ -152,9 +152,8 @@ export default Plugin.define({
       pending = setTimeout(() => void refreshAll(), 1500)
     })
     // The server tool cannot drive the TUI; its new session is marked, and this focuses it.
-    // Children and forks inherit the parent's metadata, so only a root session counts.
     const offHandoff = ctx.data.on("session.created", (event) => {
-      if (event.data.parentID || !isHandoffSession(event.data.metadata)) return
+      if (!shouldFocusHandoff(event.data)) return
       const sessionID = event.data.sessionID
       if (!ctx.ui.tabs.focus(sessionID)) ctx.ui.router.navigate({ type: "session", sessionID })
     })

@@ -19,3 +19,8 @@ export function handoffPrompt(path: string, note?: string): string {
 export function isHandoffSession(metadata: Record<string, unknown> | undefined): boolean {
   return typeof metadata?.[HANDOFF_KEY] === "string"
 }
+
+// Children and forks inherit the parent's metadata, so only a root session is ours.
+export function shouldFocusHandoff(event: { parentID?: string; metadata?: Record<string, unknown> }): boolean {
+  return !event.parentID && isHandoffSession(event.metadata)
+}

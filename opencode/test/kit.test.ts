@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { fileURLToPath } from "node:url"
 import plugin, { contextStep, guardShell } from "../src/index"
-import { handoffPath, handoffPrompt, isHandoffSession } from "../src/handoff"
+import { handoffPath, handoffPrompt, isHandoffSession, shouldFocusHandoff } from "../src/handoff"
 import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { basename } from "node:path"
@@ -36,6 +36,11 @@ function fakeCtx() {
       },
     },
     session: {
+      get: async ({ sessionID }: any) => ({
+        id: sessionID,
+        agent: "build",
+        model: { providerID: "opencode-go", id: "deepseek-v4.1-flash", variant: "high" },
+      }),
       create: async (input: any) => {
         created.push(input)
         return { id: "new1", title: input.title }
@@ -218,6 +223,13 @@ describe("handoff", () => {
     expect(isHandoffSession(undefined)).toBe(false)
   })
 
+  test("only a root handoff session takes focus", () => {
+    const metadata = { "kit.handoff": "/p/plan.md" }
+    expect(shouldFocusHandoff({ metadata })).toBe(true)
+    expect(shouldFocusHandoff({ metadata, parentID: "parent" })).toBe(false)
+    expect(shouldFocusHandoff({ metadata: {} })).toBe(false)
+  })
+
   test("plan and note paths get the right first prompt", () => {
     expect(handoffPrompt("/p/plan.md")).toContain("Resume the plan")
     expect(handoffPrompt("/p/notes.md")).toContain("handoff note")
@@ -230,9 +242,14 @@ describe("handoff", () => {
     expect(tool).toBeDefined()
 
     const { plan, topic } = planFile()
-    const result = await tool.execute({ plan, note: "Keep the API stable." })
+    const result = await tool.execute({ plan, note: "Keep the API stable." }, { sessionID: "s1" })
 
-    expect(created[0]).toEqual({ title: `kit: ${topic}`, metadata: { "kit.handoff": plan } })
+    expect(created[0]).toEqual({
+      title: `kit: ${topic}`,
+      metadata: { "kit.handoff": plan },
+      agent: "build",
+      model: { providerID: "opencode-go", id: "deepseek-v4.1-flash", variant: "high" },
+    })
     expect(prompts[0].sessionID).toBe("new1")
     expect(prompts[0].delivery).toBe("queue")
     expect(prompts[0].text).toContain(plan)
@@ -254,7 +271,7 @@ describe("handoff", () => {
     await plugin.setup(ctx)
     const tool = tools.find((t) => t.name === "kit_handoff")
 
-    await tool.execute({ plan: "plan.md" })
+    await tool.execute({ plan: "plan.md" }, { sessionID: "s1" })
     expect(created[0].metadata["kit.handoff"]).toBe(plan)
   })
 
@@ -263,7 +280,7 @@ describe("handoff", () => {
     await plugin.setup(ctx)
     const tool = tools.find((t) => t.name === "kit_handoff")
 
-    await expect(tool.execute({ plan: "/nope/plan.md" })).rejects.toThrow(/plan not found/)
+    await expect(tool.execute({ plan: "/nope/plan.md" }, { sessionID: "s1" })).rejects.toThrow(/plan not found/)
     expect(created).toHaveLength(0)
   })
 })

@@ -148,7 +148,7 @@ const plugin: Plugin.Plugin = {
           required: ["plan"],
           additionalProperties: false,
         },
-        async execute(input: unknown) {
+        async execute(input: unknown, context: { sessionID: string }) {
           const { plan: raw, note } = input as { plan: string; note?: string }
           // The skills show paths with ~, and a model may pass a path relative to the project.
           const plan = handoffPath(raw, ctx.location.directory)
@@ -156,7 +156,14 @@ const plugin: Plugin.Plugin = {
           // Every plan file is called plan.md; the topic directory is the useful title.
           const file = basename(plan)
           const title = `kit: ${file === "plan.md" ? basename(dirname(plan)) : file}`
-          const created = await ctx.session.create({ title, metadata: { [HANDOFF_KEY]: plan } })
+          // A new session starts on the defaults, not the caller's choices; keep the current model/agent.
+          const source = await ctx.session.get({ sessionID: context.sessionID })
+          const created = await ctx.session.create({
+            title,
+            metadata: { [HANDOFF_KEY]: plan },
+            agent: source.agent,
+            model: source.model,
+          })
           await ctx.session.prompt({ sessionID: created.id, text: handoffPrompt(plan, note), delivery: "queue" })
           // The TUI part focuses the new session; a headless run just gets the id back.
           return { content: `Started ${created.title ?? created.id} (${created.id}). Continue there.` }
