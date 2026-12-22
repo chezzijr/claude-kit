@@ -59,13 +59,13 @@ def main():
         state.write_text(str(band))
     except OSError:
         pass
+    mark = f"Handed off from session {h.get('session_id', 'x')}"
     msg = (f"Context is at {tokens // 1000}k tokens (soft limit {LIMIT // 1000}k). Don't stop mid-task. "
            "Finish the current task, tick it in plan.md, and replace its '## Status' section (done, next, "
            "open issues; decisions go in '## Decisions'). Wait for or stop this session's own background work: two "
-           "sessions must never edit one checkout. If this session already started a new session for this plan (an earlier "
-           "`kit_handoff` or `claude --bg` call here; not sure after a compact: a `resume: <plan>` entry in "
-           "`claude agents --json` with a `startedAt` newer than this session), don't start another: tell the user to continue "
-           "there, and stop. Otherwise, if this session is building a plan.md the user approved, start the new session without asking: "
+           f"sessions must never edit one checkout. If plan.md '## Decisions' has the line `{mark}`, this session already "
+           "handed the plan off: don't start another, tell the user to continue there, and stop. Otherwise, if this session is "
+           "building a plan.md the user approved, add that line (remove it if the start fails) and start the new session without asking: "
            f"OpenCode, call `kit_handoff` with the plan path; Claude Code, run `{BG}` with real values in place of the "
            "placeholders. Tell the user the context size and how to reach the new session (OpenCode focuses the new "
            "chat; Claude Code: `claude attach <id>`, or `claude agents`), then stop working here. If the start fails "

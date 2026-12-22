@@ -60,8 +60,8 @@ class ContextWatch(unittest.TestCase):
     def test_handoff_only_once_and_only_for_an_approved_plan(self):
         msg = self.run_hook([turn(410_000)])
         order = msg.index("start the new session without asking")
-        self.assertLess(msg.index("already started"), order)       # the notice repeats: 500k, or after a compact
-        self.assertIn("newer than this session", msg)             # a resumed session must not match itself
+        self.assertLess(msg.index("don't start another"), order)       # the notice repeats: 500k, or after a compact
+        self.assertLess(msg.index("Handed off from session s1"), order)   # recorded in plan.md, so a compact can't lose it
         self.assertLess(msg.index("the user approved"), order)
         self.assertIn("still waiting for approval", msg)
 

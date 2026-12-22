@@ -37,7 +37,7 @@ A plugin can't ship a `CLAUDE.md`. The skills expect the rules in `CLAUDE.exampl
 ## OpenCode
 
 `opencode/` is an OpenCode V2 plugin that loads the same skills, agents, hooks and style. It needs
-OpenCode 2.x, `python3` (the hooks) and `bun`.
+OpenCode 2.x, Python 3 (the hooks) and `bun`.
 
 ```bash
 git clone https://github.com/chezzijr/claude-kit ~/claude-kit

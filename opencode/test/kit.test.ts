@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import { fileURLToPath } from "node:url"
-import plugin, { contextStep, guardShell } from "../src/index"
+import plugin, { contextStep, findPython, guardShell } from "../src/index"
 import { handoffPath, handoffPrompt, isHandoffSession, shouldFocusHandoff } from "../src/handoff"
-import { mkdtempSync, writeFileSync } from "node:fs"
+import { chmodSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { basename } from "node:path"
 
@@ -119,6 +119,26 @@ describe("git-guard", () => {
 
   test("ignores other tools", async () => {
     await expect(guardShell(shellEvent("git push", "read"))).resolves.toBeUndefined()
+  })
+})
+
+describe("findPython", () => {
+  const bin = (shims: Record<string, number>) => {
+    const dir = mkdtempSync(`${tmpdir()}/kit-python-`)
+    for (const [name, code] of Object.entries(shims)) {
+      writeFileSync(`${dir}/${name}`, `#!/bin/sh\nexit ${code}\n`)
+      chmodSync(`${dir}/${name}`, 0o755)
+    }
+    return { PATH: dir }
+  }
+
+  test("skips a python that exists but fails, like the Microsoft Store stub", () => {
+    expect(findPython(bin({ python3: 49, python: 49, py: 0 }))).toBe("py")
+    expect(findPython(bin({ python: 0 }))).toBe("python")
+  })
+
+  test("says so when none works", () => {
+    expect(() => findPython(bin({}))).toThrow(/no working Python 3/)
   })
 })
 

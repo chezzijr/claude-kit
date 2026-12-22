@@ -1,5 +1,5 @@
 import type { Agent, Plugin, Skill } from "@opencode/plugin"
-import { spawn } from "node:child_process"
+import { spawn, spawnSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { basename, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -76,11 +76,20 @@ export function loadAgents(): AgentDef[] {
   })
 }
 
+// Same lookup as hooks/run.sh: Windows often has no `python3`, or only a Microsoft Store stub that fails.
+export function findPython(env: NodeJS.ProcessEnv = process.env): string {
+  const found = ["python3", "python", "py"].find((p) => spawnSync(p, ["-I", "-c", ""], { env }).status === 0)
+  if (!found) throw new Error("kit hooks: no working Python 3 found (tried python3, python, py)")
+  return found
+}
+
+let python: string | undefined
+
 // Both hooks stay Python so Claude Code and OpenCode share one implementation of each rule.
 // `env` lets the OpenCode caller redirect Claude-specific defaults (plans dir) per hook run.
 export function runHook(script: string, payload: unknown, env: Record<string, string> = {}): Promise<{ code: number; stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
-    const p = spawn(process.platform === "win32" ? "python" : "python3", ["-I", `${repo}/hooks/${script}`], { env: { ...process.env, ...env } })
+    const p = spawn((python ??= findPython()), ["-I", `${repo}/hooks/${script}`], { env: { ...process.env, ...env } })
     let stdout = ""
     let stderr = ""
     p.stdout.on("data", (d) => (stdout += d))
