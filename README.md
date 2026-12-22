@@ -103,3 +103,7 @@ bash tests/test_git_guard.sh
 python3 -m unittest discover tests
 cd opencode && bun test && bunx tsc --noEmit  # OpenCode plugin
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
