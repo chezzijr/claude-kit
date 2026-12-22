@@ -2,11 +2,11 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/git_guard.py\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" git_guard.py"
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/context_watch.py\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" context_watch.py"
           }
         ]
       }
@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/context_watch.py\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" context_watch.py"
           }
         ]
       }

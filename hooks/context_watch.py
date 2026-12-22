@@ -7,6 +7,7 @@ A payload with an int `tokens` skips the transcript (the OpenCode plugin sends t
 import json
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 LIMIT = int(os.environ.get("KIT_CONTEXT_SOFT_LIMIT", "300000"))
@@ -37,13 +38,13 @@ def context_tokens(transcript):
 
 def main():
     try:
-        h = json.load(sys.stdin)
+        h = json.load(sys.stdin.buffer)
         if h.get("agent_id"):            # subagent tool call: its context isn't ours
             return
         tokens = h["tokens"] if isinstance(h.get("tokens"), int) else context_tokens(h["transcript_path"])
     except Exception:
         return                           # never break the session over a status hint
-    state = Path(os.environ.get("CLAUDE_PLUGIN_DATA", "/tmp")) / f"context-watch-{h.get('session_id', 'x')}"
+    state = Path(os.environ.get("CLAUDE_PLUGIN_DATA", tempfile.gettempdir())) / f"context-watch-{h.get('session_id', 'x')}"
     if tokens < LIMIT:
         if tokens < LIMIT - BAND:        # well under (a compact): warn again next time
             try:

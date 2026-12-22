@@ -80,7 +80,7 @@ export function loadAgents(): AgentDef[] {
 // `env` lets the OpenCode caller redirect Claude-specific defaults (plans dir) per hook run.
 export function runHook(script: string, payload: unknown, env: Record<string, string> = {}): Promise<{ code: number; stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
-    const p = spawn("python3", ["-I", `${repo}/hooks/${script}`], { env: { ...process.env, ...env } })
+    const p = spawn(process.platform === "win32" ? "python" : "python3", ["-I", `${repo}/hooks/${script}`], { env: { ...process.env, ...env } })
     let stdout = ""
     let stderr = ""
     p.stdout.on("data", (d) => (stdout += d))

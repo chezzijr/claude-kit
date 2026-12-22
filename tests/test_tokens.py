@@ -386,5 +386,23 @@ class Preview(unittest.TestCase):
         self.assertIn("1 to 3", r.stderr)
 
 
+class Encoding(unittest.TestCase):
+    def test_never_uses_the_locale_encoding(self):  # Windows defaults to cp1252
+        with tempfile.TemporaryDirectory() as d:
+            ui = Path(d) / "a.css"
+            ui.write_text("a { color: var(--color-fg); }\n", encoding="utf-8")
+            for args in (
+                ["contrast", str(EXAMPLE)],
+                ["check", str(ui)],
+                ["preview", str(EXAMPLE), "-o", str(Path(d) / "p.html")],
+                ["export", "css", str(EXAMPLE), "-o", str(Path(d) / "t.css")],
+            ):
+                with self.subTest(args[0]):
+                    r = subprocess.run(
+                        [sys.executable, "-I", "-X", "warn_default_encoding", "-W", "error::EncodingWarning",
+                         str(SCRIPT), *args], capture_output=True, text=True)
+                    self.assertEqual(r.returncode, 0, r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

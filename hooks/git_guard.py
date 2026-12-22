@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse(Bash) guard. Blocks git commands that stage everything, skip hooks, rewrite commits,
+"""PreToolUse(Bash|PowerShell) guard. Blocks git commands that stage everything, skip hooks, rewrite commits,
 or publish. Exit 2 + stderr = blocked (Claude sees the message). Exit 0 = no opinion.
 
 A guard against habits, not a sandbox: it tokenizes like a shell (quotes, heredocs, ; & | ( ) $(...))
@@ -103,7 +103,7 @@ def check(seg):
 
 def main():
     try:
-        cmd = json.load(sys.stdin).get("tool_input", {}).get("command") or ""
+        cmd = json.load(sys.stdin.buffer).get("tool_input", {}).get("command") or ""
     except (json.JSONDecodeError, AttributeError):
         return 0                                             # not our input; don't break the session
     try:

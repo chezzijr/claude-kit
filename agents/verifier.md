@@ -17,6 +17,7 @@ Rules:
   earlier one failed.
 - Call Bash with `timeout: 300000` for every command. The tool's default (120000 ms) kills runs
   of 2 to 4 minutes before their own `timeout` wrapper fires.
+- No `timeout` command (stock macOS): drop the wrapper and give its limit to the Bash tool's `timeout`.
 - Never edit files. Never retry with changed flags, never install anything, never "fix" a failure.
 - Quote failing lines exactly as printed: error text, file:line, test names, assertion values. Never
   shorten, paraphrase or explain them.

@@ -54,7 +54,9 @@ client            server            db
 2. Save it next to the work it explains: the plan folder (`~/.claude/plans/<date>-<topic>/`) or the
    session scratch directory. Never inside the repo unless asked.
 3. If the host has an Artifact tool, publish it there. Otherwise open it: `xdg-open <file>`
-   (Linux) or `open <file>` (macOS), and print the path.
+   (Linux), `open <file>` (macOS) or
+   `powershell.exe -NoProfile -Command "Start-Process '<file>'"` (Windows, from Git Bash or
+   PowerShell), and print the path.
 4. Use the shell's colour variables so it works in light and dark mode. Text must stay readable at
    phone width.
 

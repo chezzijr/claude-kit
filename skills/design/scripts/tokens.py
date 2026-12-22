@@ -26,7 +26,7 @@ TARGETS = ["css", "tailwind", "tauri", "unity", "godot", "flutter", "qt", "tui"]
 # ---------- load ----------
 
 def load(path):
-    return load_dict(json.loads(Path(path).read_text()))
+    return load_dict(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
 def load_dict(tree):
@@ -422,7 +422,7 @@ def check(paths):
     for f in files:
         if f.suffix not in UI_EXT or f.name.startswith("tokens"):
             continue
-        for i, line in enumerate(f.read_text(errors="ignore").splitlines(), 1):
+        for i, line in enumerate(f.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
             if "kit-allow" in line:
                 continue
             found = HEX.findall(line) + DART_HEX.findall(line) + BEZIER.findall(line)
@@ -708,11 +708,11 @@ def main(argv=None):
             if not Path(path).is_file():
                 print(f"no such file: {path}", file=sys.stderr)
                 return 2
-            tree = json.loads(Path(path).read_text())
+            tree = json.loads(Path(path).read_text(encoding="utf-8"))
             cands.append((Path(path).stem, load_dict(tree), tree.get("$description")))
         page = preview_html(cands)
         if a.out:
-            Path(a.out).write_text(page)
+            Path(a.out).write_text(page, encoding="utf-8")
             print(f"wrote {a.out}")
         else:
             sys.stdout.write(page)
@@ -730,7 +730,7 @@ def main(argv=None):
     if a.cmd == "export":
         text = export(load(a.tokens), a.target, a.mode)
         if a.out:
-            Path(a.out).write_text(text)
+            Path(a.out).write_text(text, encoding="utf-8")
             print(f"wrote {a.out}")
         else:
             sys.stdout.write(text)
