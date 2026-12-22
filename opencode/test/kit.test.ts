@@ -142,13 +142,13 @@ describe("context-watch", () => {
 
   test("warns once per band past the soft limit", async () => {
     const { ctx, notes } = sessionCtx()
-    await contextStep(ctx, step("w1", 309_990))
+    await contextStep(ctx, step("w1", 409_990))
     expect(notes).toHaveLength(1)
     expect(notes[0].sessionID).toBe("w1")
-    expect(notes[0].text).toContain("310k")
+    expect(notes[0].text).toContain("410k")
     expect(notes[0].text).toContain("~/.config/opencode/plans")
     expect(notes[0].resume).toBe(false)
-    await contextStep(ctx, step("w1", 330_000))
+    await contextStep(ctx, step("w1", 430_000))
     expect(notes).toHaveLength(1)
   })
 

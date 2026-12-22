@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Soft context limit. On UserPromptSubmit and PostToolUse, read the main thread's latest token
 count from the transcript; past the limit, tell Claude once per 100k band to checkpoint at the next
-task boundary. Dropping a band below the limit (a compact) re-arms the warning. Never blocks anything. Limit: KIT_CONTEXT_SOFT_LIMIT (default 300000). Plans dir: KIT_PLANS_DIR (default ~/.claude/plans).
+task boundary. Dropping a band below the limit (a compact) re-arms the warning. Never blocks anything. Limit: KIT_CONTEXT_SOFT_LIMIT (default 400000). Plans dir: KIT_PLANS_DIR (default ~/.claude/plans).
 A payload with an int `tokens` skips the transcript (the OpenCode plugin sends the step's count).
 """
 import json
@@ -10,12 +10,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-LIMIT = int(os.environ.get("KIT_CONTEXT_SOFT_LIMIT", "300000"))
+LIMIT = int(os.environ.get("KIT_CONTEXT_SOFT_LIMIT", "400000"))
 PLANS = os.environ.get("KIT_PLANS_DIR", "~/.claude/plans")
 BAND = 100_000
 TAIL_BYTES = 4_000_000  # only the end of the transcript matters
-BG = ("claude --bg --settings '{\"worktree\":{\"bgIsolation\":\"none\"}}' "
-      "--name \"resume: <plan>\" \"Resume <plan path>\"")
+SETTINGS = (Path(__file__).resolve().parent / "handoff-settings.json").as_posix()
+BG = f'claude --bg --settings "{SETTINGS}" --name "resume: <plan>" "Resume <plan path>"'
 
 
 def context_tokens(transcript):
@@ -61,12 +61,23 @@ def main():
         pass
     msg = (f"Context is at {tokens // 1000}k tokens (soft limit {LIMIT // 1000}k). Don't stop mid-task. "
            "Finish the current task, tick it in plan.md, and replace its '## Status' section (done, next, "
-           "open issues; decisions go in '## Decisions'). Then tell the user the context size and ask: continue here, or "
-           "resume the plan in a new session. If they pick a new session, start it: OpenCode, call `kit_handoff` "
-           f"with the plan path; Claude Code, run `{BG}` with the real plan path in place of the placeholders. "
-           "OpenCode focuses the new chat. Claude Code lists it in "
-           "`claude agents` (Space replies, Enter attaches) or `claude attach <id>`. Don't suggest /compact or "
-           f"/clear. No plan.md active? Offer to write a short handoff note to {PLANS}/ at the next natural break.")
+           "open issues; decisions go in '## Decisions'). Wait for or stop this session's own background work: two "
+           "sessions must never edit one checkout. If this session already started a new session for this plan (an earlier "
+           "`kit_handoff` or `claude --bg` call here; not sure after a compact: a `resume: <plan>` entry in "
+           "`claude agents --json` with a `startedAt` newer than this session), don't start another: tell the user to continue "
+           "there, and stop. Otherwise, if this session is building a plan.md the user approved, start the new session without asking: "
+           f"OpenCode, call `kit_handoff` with the plan path; Claude Code, run `{BG}` with real values in place of the "
+           "placeholders. Tell the user the context size and how to reach the new session (OpenCode focuses the new "
+           "chat; Claude Code: `claude attach <id>`, or `claude agents`), then stop working here. If the start fails "
+           "or is denied, show the error and the command, and ask the user what to do. "
+           "Only if the user asked for Claude Desktop, open this link instead: "
+           "`claude://code/new?q=<prompt>&folder=<repo path>`, where the prompt is `Resume <plan path>`, the folder is "
+           "the absolute repo path, and both are URL-encoded. Open it with `xdg-open \"<url>\"` (Linux), "
+           "`open \"<url>\"` (macOS) or `powershell.exe -NoProfile -Command \"Start-Process '<url>'\"` (Windows). "
+           "Tell the user to confirm the folder, and that they may need to press Enter. "
+           "Plan still waiting for approval: don't hand it off, ask the user. "
+           f"No plan.md: offer to write a short handoff note to {PLANS}/ at the next natural break, and ask "
+           "whether to start a new session from it. Don't suggest /compact or /clear.")
     print(json.dumps({"hookSpecificOutput": {"hookEventName": h.get("hook_event_name", "PostToolUse"),
                                              "additionalContext": msg}}))
 

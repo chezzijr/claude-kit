@@ -92,6 +92,6 @@ End with:
 
 > Plan: `<path>/plan.md`. Say "go" to build it here.
 
-If this session is already past ~300k tokens (status line yellow), suggest building in a fresh
+If the context-watch hook has warned in this session, suggest building in a fresh
 session instead: `/kit:build <path>/plan.md` there. Big tasks are built by subagents, so this
 session stays small either way.

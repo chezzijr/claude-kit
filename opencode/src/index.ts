@@ -137,7 +137,7 @@ const plugin: Plugin.Plugin = {
       editor.add({
         name: "kit_handoff",
         description:
-          "Start a fresh session that resumes a plan file or handoff note. Use when the user chooses a new session at the context soft limit, or asks to hand off to a new chat.",
+          "Start a fresh session that resumes a plan file or handoff note. Use at the context soft limit when a plan.md is active, or when the user asks to hand off to a new chat.",
         input: {
           type: "object",
           properties: {

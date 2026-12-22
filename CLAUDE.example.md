@@ -74,9 +74,8 @@ A project CLAUDE.md overrides this file where the two disagree.
   choice first and label it `(Recommended)`.
 - Keep state in files, not in the chat: plan.md (tasks + Status) or a handoff
   note in `~/.claude/plans/`. Never suggest `/compact` or `/clear`.
-- Past ~300k tokens of context, at the next natural break: update the plan's
-  Status, tell me the size, ask whether to continue or resume in a new session.
-  If I pick new, start it and tell me how to reach it: Claude Code `claude --bg`
-  with `worktree.bgIsolation` set to `none`, then `claude attach <id>`; OpenCode
-  calls `kit_handoff` and opens the new chat focused.
+- Past ~400k tokens of context, finish the current task and update the plan's
+  Status. If you are building a plan.md I approved, start the new session without asking, the way
+  the context-watch notice says, tell me the size and how to reach it, then stop
+  working here. Never start a second one for the same plan. With no plan.md, offer a handoff note and ask.
 - After a resume or auto-compact, re-read the active plan.md before continuing.

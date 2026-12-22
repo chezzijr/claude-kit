@@ -34,14 +34,12 @@ Replace plan.md's `## Status` section after every task, never append (3 to 6 lin
 open issues). It's what a new session reads instead of this chat. Decisions made during the build
 go in `## Decisions`; the task ticks already record what was done.
 
-When the context-watch hook says context is past the soft limit: finish the current task, tick it,
-update `## Status`, then tell the user the size and ask: continue here, or start a new session that
-resumes this plan. Never stop mid-task. If they pick a new session, start it yourself: OpenCode,
-call `kit_handoff` with the plan path (the new chat opens focused); Claude Code, run `claude --bg
---settings '{"worktree":{"bgIsolation":"none"}}' --name "resume: <plan>" "Resume <plan path>"` with
-the real path in place of the placeholders, and give the user the `claude attach <id>` line. Claude Code lists it in `claude agents` too, where
-`Space` replies and `Enter` attaches. Don't suggest `/compact` or `/clear`: the summary loses detail;
-plan.md doesn't.
+When the context-watch hook says context is past the soft limit: never stop mid-task. Finish the
+current task, tick it, update `## Status`, and wait for or stop your own background work (agents
+too). Then start the new session the way the hook notice says, without asking: this plan is active.
+Tell the user the size and how to reach the new session, then stop working here. Ask only if the
+start fails or is denied. Don't suggest `/compact` or `/clear`: the summary loses detail; plan.md
+doesn't.
 
 ## 1. Each task (inline mode; delegated mode and waves in step 3)
 
@@ -52,13 +50,14 @@ plan.md doesn't.
    names that change. If the test or config itself is wrong, say why and ask.
 3. Run the task's verify command and the tests for the touched area. Show the real output. Short
    output: run it here. Long output (big test suites, noisy builds) and a run under ~4 minutes: send
-   `kit:verifier` with `cwd:` and `commands:` (each wrapped in `timeout 240`), and show its report.
+   `kit:verifier` with `cwd:` and `commands:` (each wrapped in `timeout 240`, if that command exists), and show its report.
 4. Tick the task's box in plan.md and stage its files by name (see step 3). In a wave of 2+ tasks,
    do both only after the wave's tests (Waves, step 4).
 
 Commands:
 - Wrap tests and builds in `timeout` (for example `timeout 600 cargo test -p vm`) so a hung run
-  fails instead of stalling the session.
+  fails instead of stalling the session. No `timeout` command (stock macOS): use the shell tool's
+  own timeout instead.
 - Long runs (over ~4 minutes): run them here, in the background, and keep working or wait. Never
   give them to a subagent: subagent cache lives 5 minutes, so a long wait rebuilds its whole
   context. Implementers run only the task's fast, targeted tests, and `kit:verifier` gets only
@@ -146,7 +145,7 @@ earlier waves' work. So:
 
 When a worktree implementer reports `done`, bring its work into this checkout one task at a time:
 1. In the worktree, mark its new files by name: `git -C <wt> add --intent-to-add -- <new-files>`.
-2. `git -C <wt> diff HEAD --binary > /tmp/<task>.patch` then `git apply --3way /tmp/<task>.patch`.
+2. `git -C <wt> diff HEAD --binary > <plan dir>/<task>.patch` then `git apply --3way <plan dir>/<task>.patch`.
    `--3way` stages the result; review it with `git diff HEAD -- <files>`.
 3. Conflict? Stop parallel work, resolve it with the user, continue the rest one at a time.
 4. Re-run the task's `verify:` and the touched area's tests here, after each merge, before the next.
@@ -157,7 +156,7 @@ When a worktree implementer reports `done`, bring its work into this checkout on
 
 Before saying "done":
 1. Run the tests, build and lint for every touched area. Send the runs under ~4 minutes to one
-   `kit:verifier` (`cwd:`, `commands:` each wrapped in `timeout 240`), run longer ones here in the background. Show the output.
+   `kit:verifier` (`cwd:`, `commands:` each wrapped in `timeout 240`, if that command exists), run longer ones here in the background. Show the output.
 2. Check every task in plan.md is ticked. Untick means not done.
 3. Acceptance not `none`: dispatch one `kit:tester` with only `run:` and `scenarios:` copied from
    `## Acceptance`, `explore: yes` only when its `Data:` line is throwaway (otherwise `explore: no`),
